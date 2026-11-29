@@ -1,0 +1,20 @@
+{
+  "name": "Jurnal Încărcare Zoe Pro",
+  "short_name": "Zoe Pro",
+  "description": "Jurnal inteligent de încărcare, consum, SOH și costuri pentru Renault Zoe",
+  "lang": "ro",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f1117",
+  "theme_color": "#00b894",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f1117'/%3E%3Ccircle cx='256' cy='256' r='190' fill='%2300b894' fill-opacity='0.16'/%3E%3Cpath d='M286 96L152 278h94l-20 138 134-182h-94l20-138z' fill='%2300d2a0'/%3E%3C/svg%3E",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

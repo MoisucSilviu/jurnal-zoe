@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="ro" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal Încărcare Zoe Pro v7.0</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%230f1117%22/><text x=%2250%22 y=%2272%22 text-anchor=%22middle%22 font-size=%2265%22>⚡</text></svg>">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#00b894">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #f0f4f8; --surface: #ffffff; --surface-alt: #f7f9fc; --border: #e2e8f0;
+            --text-main: #1a202c; --text-muted: #64748b; --accent: #00b894; --accent-soft: rgba(0,184,148,0.12);
+            --danger: #e53e3e; --danger-soft: rgba(229,62,62,0.12); --warn: #dd6b20; --warn-soft: rgba(221,107,32,0.12);
+            --info: #3182ce; --info-soft: rgba(49,130,206,0.12); --purple: #805ad5; --purple-soft: rgba(128,90,213,0.12);
+            --shadow: 0 2px 12px rgba(0,0,0,0.06); --radius: 10px; --header-h: 57px;
+            --font: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        [data-theme="dark"] {
+            --bg: #0f1117; --surface: #1a1d27; --surface-alt: #22263a; --border: #2d3148;
+            --text-main: #e2e8f0; --text-muted: #94a3b8; --accent: #00d2a0; --accent-soft: rgba(0,210,160,0.12);
+            --shadow: 0 2px 14px rgba(0,0,0,0.35);
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font); background: var(--bg); color: var(--text-main); min-height: 100vh; transition: background 0.3s, color 0.3s; }
+        .app-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); gap: 10px; flex-wrap: wrap; }
+        .app-header h1 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .app-header h1 span.badge { font-size: 11px; font-weight: 700; background: var(--accent-soft); color: var(--accent); padding: 3px 9px; border-radius: 20px; }
+        .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .nav-tabs { background: var(--surface); border-bottom: 1px solid var(--border); display: flex; overflow-x: auto; padding: 0 14px; gap: 4px; position: sticky; top: var(--header-h, 57px); z-index: 99; scrollbar-width: none; }
+        .nav-tabs::-webkit-scrollbar { display: none; }
+        .nav-tab { padding: 12px 14px; border: none; background: transparent; color: var(--text-muted); font-size: 13.5px; font-weight: 600; font-family: var(--font); cursor: pointer; white-space: nowrap; border-bottom: 3px solid transparent; transition: color 0.2s, border-color 0.2s; }
+        .nav-tab:hover { color: var(--text-main); }
+        .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+        .container { max-width: 1020px; margin: 0 auto; padding: 20px; }
+        @media (max-width: 600px) { .container { padding: 14px; } }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border: none; border-radius: 8px; font-size: 13.5px; font-family: var(--font); font-weight: 600; cursor: pointer; transition: opacity 0.15s, transform 0.1s, background 0.2s, border-color 0.2s; }
+        .btn:active { transform: scale(0.97); }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-primary { background: var(--accent); color: #fff; width: 100%; justify-content: center; padding: 13px; font-size: 15px; }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-quick { background: var(--purple); color: #fff; }
+        .btn-export { background: var(--info); color: #fff; }
+        .btn-settings { background: var(--surface-alt); color: var(--text-main); border: 1px solid var(--border); }
+        .btn-settings:hover { border-color: var(--accent); }
+        .btn-theme { background: var(--surface-alt); color: var(--text-main); border: 1px solid var(--border); font-size: 16px; padding: 8px 12px; }
+        .btn-filter { background: var(--surface-alt); color: var(--text-main); border: 1px solid var(--border); }
+        .btn-filter.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .btn-edit { background: transparent; color: var(--info); border: 1px solid var(--info); padding: 4px 8px; font-size: 12px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+        .btn-edit:hover { background: var(--info); color: #fff; }
+        .btn-delete { background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 4px 8px; font-size: 12px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+        .btn-delete:hover { background: var(--danger); color: #fff; }
+        .maint-banner { display: none; background: var(--warn-soft); border: 1px solid var(--warn); border-left: 5px solid var(--warn); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 18px; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .maint-banner.danger { background: var(--danger-soft); border-color: var(--danger); }
+        .maint-banner-text { font-size: 13.5px; font-weight: 600; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+        @media (max-width: 760px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
+        .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 17px; border-left: 4px solid var(--info); box-shadow: var(--shadow); }
+        .stat-card.full { grid-column: 1 / -1; }
+        .stat-card.half { grid-column: span 2; }
+        @media (max-width: 760px) { .stat-card.half { grid-column: 1 / -1; } }
+        .stat-card h3 { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+        .stat-card p { font-size: 17px; font-weight: 700; color: var(--text-main); line-height: 1.3; }
+        .stat-card p.sub { font-size: 12.5px; font-weight: 500; margin-top: 5px; color: var(--text-muted); }
+        .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 20px; box-shadow: var(--shadow); overflow: hidden; }
+        .panel-header { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; user-select: none; border-bottom: 1px solid var(--border); gap: 10px; flex-wrap: wrap; }
+        .panel-header h2 { font-size: 15px; font-weight: 700; }
+        .panel-body { padding: 18px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group.full { grid-column: span 2; }
+        @media (max-width: 600px) { .form-group.full { grid-column: span 1; } }
+        .label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        label { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+        input, select { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 14px; font-family: var(--font); color: var(--text-main); transition: border-color 0.2s; width: 100%; }
+        input:focus, select:focus { outline: none; border-color: var(--accent); }
+        input.auto-filled { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+        .auto-pill { border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 12px; cursor: pointer; font-family: var(--font); }
+        .auto-pill.manual { border-color: var(--border); background: var(--surface-alt); color: var(--text-muted); }
+        .kwh-helper { font-size: 12px; line-height: 1.45; padding: 8px 10px; border-radius: 7px; background: var(--surface-alt); border: 1px dashed var(--border); color: var(--text-muted); margin-top: 3px; }
+        .kwh-helper strong { color: var(--text-main); }
+        .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+        .chip-btn { border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-muted); font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 12px; cursor: pointer; font-family: var(--font); }
+        .chip-btn:hover, .chip-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+        .planner-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+        @media (max-width: 760px) { .planner-grid { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 460px) { .planner-grid { grid-template-columns: 1fr; } }
+        .planner-results { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 9px; padding: 13px; }
+        @media (max-width: 760px) { .planner-results { grid-template-columns: 1fr 1fr; } }
+        .planner-res-item span.lbl { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 3px; }
+        .planner-res-item strong { font-size: 15.5px; color: var(--text-main); display: block; }
+        .planner-res-item small { font-size: 11.5px; color: var(--text-muted); }
+        .form-alert { background: var(--danger-soft); border: 1px solid var(--danger); color: var(--danger); padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; display: none; margin-bottom: 14px; }
+        .settings-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        @media (max-width: 680px) { .settings-grid { grid-template-columns: 1fr; } }
+        .settings-subtitle { grid-column: 1 / -1; font-size: 13px; font-weight: 700; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-top: 10px; }
+        .code-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 12px; color: var(--text-main); overflow-x: auto; white-space: pre; margin-top: 8px; }
+        .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; background: var(--surface-alt); padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border); }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+        thead th { background: var(--surface-alt); color: var(--text-muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 12px; border-bottom: 2px solid var(--border); text-align: left; white-space: nowrap; }
+        tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tbody tr:hover td { background: var(--surface-alt); }
+        .badge-source { display: inline-block; padding: 3px 8px; border-radius: 12px; font-weight: 700; font-size: 11.5px; white-space: nowrap; }
+        .badge-home { background: var(--accent-soft); color: var(--accent); }
+        .badge-external { background: var(--purple-soft); color: var(--purple); }
+        .badge-sub { background: var(--info-soft); color: var(--info); }
+        .badge-warn { background: var(--warn-soft); color: var(--warn); }
+        .badge-danger { background: var(--danger-soft); color: var(--danger); }
+        .kwh-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-weight: 700; font-size: 12.5px; }
+        .kwh-good { background: var(--accent-soft); color: var(--accent); }
+        .kwh-mid { background: var(--warn-soft); color: var(--warn); }
+        .kwh-bad { background: var(--danger-soft); color: var(--danger); }
+        .chart-wrap { position: relative; height: 280px; width: 100%; }
+        .chart-wrap-sm { position: relative; height: 240px; width: 100%; }
+        .factor-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+        .factor-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); font-size: 13px; gap: 8px; flex-wrap: wrap; }
+        #toast { position: fixed; bottom: 24px; right: 24px; background: var(--text-main); color: var(--bg); padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; opacity: 0; transform: translateY(12px); transition: opacity 0.3s, transform 0.3s; pointer-events: none; z-index: 999; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow); max-width: calc(100vw - 32px); }
+        #toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+        #toastBtn { background: var(--accent); color: #fff; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 12px; }
+        .table-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+        .chart-tabs { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; flex-wrap: wrap; }
+        .tab-btn { background: var(--surface-alt); border: 1px solid var(--border); color: var(--text-muted); padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--font); }
+        .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .section-label { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin: 20px 0 12px; }
+        @media print {
+            :root, [data-theme="dark"] { --bg: #fff !important; --surface: #fff !important; --surface-alt: #f7f9fc !important; --border: #cbd5e0 !important; --text-main: #1a202c !important; --text-muted: #4a5568 !important; --shadow: none !important; }
+            body { background: #fff !important; color: #000 !important; }
+            .app-header, .nav-tabs, #formPanel, #plannerPanel, .filter-bar, .table-actions, .chart-tabs, #toast, .no-print { display: none !important; }
+            .container { max-width: 100%; padding: 0; }
+            #tab-dashboard, #tab-lunar, #tab-incarcari { display: block !important; margin-bottom: 20px; }
+            #tab-costuri, #tab-analiza, #tab-masina, #tab-setari { display: none !important; }
+            .panel { border: 1px solid #cbd5e0; box-shadow: none; break-inside: avoid; }
+            #logsTable th:last-child, #logsTable td:last-child { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="app-header" id="appHeader">
+    <h1>⚡ Jurnal Zoe <span class="badge">Pro v7.0</span></h1>
+    <div class="header-actions">
+        <button class="btn btn-settings" id="authStatusBtn" title="Autentificare Google pentru securizare Firestore">🔐 Conectare</button>
+        <button class="btn btn-quick" id="quickAddBtn" title="Pre-completează încărcare nouă (3.7 kW Acasă)">⚡ Rapid</button>
+        <button class="btn btn-theme" id="themeToggle" title="Schimbă tema">🌙</button>
+    </div>
+</header>
+
+<nav class="nav-tabs" id="navTabs">
+    <button class="nav-tab active" data-tab="tab-dashboard">📊 Dashboard</button>
+    <button class="nav-tab" data-tab="tab-incarcari">🔌 Încărcări</button>
+    <button class="nav-tab" data-tab="tab-lunar">📅 Lunar</button>
+    <button class="nav-tab" data-tab="tab-costuri">💰 Costuri</button>
+    <button class="nav-tab" data-tab="tab-analiza">📈 Analiză</button>
+    <button class="nav-tab" data-tab="tab-masina">🚗 Mașină & SOH</button>
+    <button class="nav-tab" data-tab="tab-setari">⚙️ Setări</button>
+</nav>
+
+<div class="container">
+    <!-- TAB 1: DASHBOARD -->
+    <div id="tab-dashboard" class="tab-content active">
+        <div class="maint-banner" id="dashMaintBanner">
+            <div class="maint-banner-text" id="dashMaintBannerText">⚠️ Memento mașină</div>
+            <button type="button" class="btn btn-settings" id="dashMaintBannerBtn" style="padding:5px 11px; font-size:12px;">Vezi detalii →</button>
+        </div>
+
+        <p class="section-label" style="margin-top:4px;">Stare Mașină & Autonomie Estimată</p>
+        <div class="stats-grid">
+            <div class="stat-card full" style="border-left-color: var(--accent); background-color: var(--surface-alt);">
+                <h3>🔋 Profil Baterie & Health Dashboard</h3>
+                <p id="statHealthOverview">SOH: 85% | Cap. Utilă: 19.81 kWh | Km Actuali: —</p>
+                <p class="sub" id="statRangeOverview">Autonomie est. (100%): ~132 km | (80%): ~106 km | Utilizabil (20% → 80%): ~79 km</p>
+            </div>
+        </div>
+
+        <div class="panel" id="plannerPanel">
+            <div class="panel-header">
+                <h2>⏱️ Planificator Încărcare & Calculator Autonomie Live</h2>
+                <div class="chip-row">
+                    <button type="button" class="chip-btn" data-plan-target="80">Țintă 80%</button>
+                    <button type="button" class="chip-btn" data-plan-target="90">Țintă 90%</button>
+                    <button type="button" class="chip-btn" data-plan-target="100">Țintă 100%</button>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="planner-grid">
+                    <div class="form-group">
+                        <label for="planCurSoc">Baterie actuală (%)</label>
+                        <input type="number" id="planCurSoc" value="25" min="0" max="99">
+                    </div>
+                    <div class="form-group">
+                        <label for="planTargetSoc">Țintă încărcare (%)</label>
+                        <input type="number" id="planTargetSoc" value="80" min="1" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="planPowerKw">Stație încărcare</label>
+                        <select id="planPowerKw">
+                            <option value="home" selected>🏡 Acasă (3.7 kW · 16A)</option>
+                            <option value="2.3">🔌 Priză casnică (2.3 kW · 10A)</option>
+                            <option value="7.4">⚡ Wallbox (7.4 kW · 32A)</option>
+                            <option value="11">🏢 Oraș AC (11 kW Trifazat)</option>
+                            <option value="22">🚀 Oraș Rapid AC (22 kW)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="planDepartTime">Ora plecării</label>
+                        <input type="time" id="planDepartTime" value="07:30">
+                    </div>
+                </div>
+                <div class="planner-results">
+                    <div class="planner-res-item">
+                        <span class="lbl">⏳ Durată Estimată</span>
+                        <strong id="planResDuration">—</strong>
+                        <small id="planResStartAt">Conectează la: —</small>
+                    </div>
+                    <div class="planner-res-item">
+                        <span class="lbl">🔌 Energie din Priză</span>
+                        <strong id="planResKwh">— kWh</strong>
+                        <small id="planResBatKwh">În baterie: — kWh</small>
+                    </div>
+                    <div class="planner-res-item">
+                        <span class="lbl">💰 Cost Estimat Acasă</span>
+                        <strong id="planResCost">— RON</strong>
+                        <small id="planResLossInfo">Pierderi stație: —%</small>
+                    </div>
+                    <div class="planner-res-item">
+                        <span class="lbl">🛣️ Autonomie După</span>
+                        <strong id="planResRangeAfter">— km</strong>
+                        <small id="planResRangeNow">Acum în bord: ~— km</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p class="section-label">Rezumat Lună Curentă & Statistici Generale</p>
+        <div class="stats-grid">
+            <div class="stat-card full" style="border-left-color: var(--accent); background-color: var(--accent-soft);">
+                <h3>🏡 Încărcare Acasă în Luna Curentă</h3>
+                <p id="statCurrentMonthHomePct">0% încărcat acasă în această lună</p>
+                <p class="sub" id="statCurrentMonthHomeSub">0.0 kWh acasă vs 0.0 kWh extern</p>
+            </div>
+            <div class="stat-card" style="border-left-color: var(--accent)">
+                <h3>Total Cheltuit</h3>
+                <p id="statTotalCost">0 RON</p>
+                <p class="sub" id="statYearProjection">Proiecție an: — RON</p>
+            </div>
+            <div class="stat-card" style="border-left-color: var(--info)">
+                <h3>Total Energie</h3>
+                <p id="statTotalKwh">0 kWh</p>
+                <p class="sub" id="statBatteryVsPlug">Priză: 0 kWh | Baterie: 0 kWh</p>
+            </div>
+            <div class="stat-card" style="border-left-color: var(--warn)">
+                <h3>Consum Mediu (Din baterie)</h3>
+                <p id="statAvgKwh">— kWh/100km</p>
+                <p class="sub" id="statMovingAvgs">M3: — | M5: — kWh/100km</p>
+            </div>
+            <div class="stat-card" style="border-left-color: var(--purple)">
+                <h3>Cost Mediu Real</h3>
+                <p id="statAvgCostReal">— RON/100km</p>
+                <p class="sub" id="statAvgCostProj">Acasă est.: ~— RON/100km</p>
+            </div>
+            <div class="stat-card full" style="border-left-color: var(--purple)">
+                <h3>💰 Economie față de mașinile termice</h3>
+                <p id="statEconomyQashqai">Adaugă cel puțin 2 încărcări pentru calcul…</p>
+                <p class="sub" id="statEconomyFord"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: ÎNCĂRCĂRI -->
+    <div id="tab-incarcari" class="tab-content">
+        <div class="panel" id="formPanel">
+            <div class="panel-header">
+                <h2 id="formTitle">+ Adaugă înregistrare nouă</h2>
+                <span class="badge-source badge-home" id="formStationHint">🏡 Stație Acasă 3.7 kW · Auto-kWh activ</span>
+            </div>
+            <div class="panel-body">
+                <div class="form-alert" id="formValidationAlert"></div>
+                <form id="chargeForm">
+                    <input type="hidden" id="editingId" value="">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="date">Data și ora</label>
+                            <input type="datetime-local" id="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="km">Kilometraj (km)</label>
+                            <input type="number" id="km" placeholder="ex: 174200" min="0" step="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="batteryStart">Baterie start (%)</label>
+                            <input type="number" id="batteryStart" placeholder="ex: 20" min="0" max="100" required>
+                        </div>
+                        <div class="form-group">
+                            <div class="label-row">
+                                <label for="batteryEnd">Baterie final (%)</label>
+                                <div class="chip-row">
+                                    <button type="button" class="chip-btn" data-soc-end="80">80%</button>
+                                    <button type="button" class="chip-btn" data-soc-end="90">90%</button>
+                                    <button type="button" class="chip-btn" data-soc-end="100">100%</button>
+                                </div>
+                            </div>
+                            <input type="number" id="batteryEnd" placeholder="ex: 80" min="0" max="100" required>
+                        </div>
+                        <div class="form-group full">
+                            <label for="useSubscription">Sursă încărcare</label>
+                            <select id="useSubscription">
+                                <option value="home" selected>🏡 Acasă — Stație 3.7 kW (calculează automat kWh & tarif din %)</option>
+                                <option value="external">⚡ În oraș — Extern (introduci kWh și costul de pe stație)</option>
+                                <option value="subscription">📜 În oraș — Abonament (introduci kWh de pe stație)</option>
+                            </select>
+                        </div>
+                        <div class="form-group full">
+                            <div class="label-row">
+                                <label for="kwh" id="kwhLabel">Energie încărcată din priză (kWh)</label>
+                                <button type="button" class="auto-pill" id="toggleAutoKwhBtn" title="Comută între calcul automat din % și introducere manuală">⚡ Auto din % (3.7 kW)</button>
+                            </div>
+                            <input type="number" id="kwh" step="0.01" min="0.01" placeholder="Se calculează automat din %..." required>
+                            <div class="kwh-helper" id="kwhAutoHelper">
+                                Introdu <strong>Baterie start (%)</strong> și <strong>Baterie final (%)</strong> — aplicația va calcula automat energia trasă din stația de 3.7 kW (inclusiv pierderile Chameleon).
+                            </div>
+                        </div>
+                        <div class="form-group" id="networkContainer" style="display:none;">
+                            <label for="stationNetwork">Rețea stație (oraș)</label>
+                            <select id="stationNetwork">
+                                <option value="PPC Blue">🔵 PPC Blue</option>
+                                <option value="Renovatio e-charge">🟢 Renovatio e-charge</option>
+                                <option value="Eldrive">⚡ Eldrive</option>
+                                <option value="Kaufland">🛒 Kaufland</option>
+                                <option value="Lidl">🏪 Lidl</option>
+                                <option value="E.ON Drive">🔴 E.ON Drive</option>
+                                <option value="OMV / MOL">⛽ OMV eMotion / MOL Plugee</option>
+                                <option value="Altă stație">🔌 Altă stație publică</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="customCostContainer" style="display:none;">
+                            <label for="cost">Cost total încărcare (RON)</label>
+                            <input type="number" id="cost" step="0.01" min="0" placeholder="0.00" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="temp">Temperatură exterioară (°C)</label>
+                            <input type="number" id="temp" placeholder="ex: 8" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="driveType">Traseu predominant</label>
+                            <select id="driveType">
+                                <option value="Urban">🏙️ Urban</option>
+                                <option value="Extraurban">🛣️ Extraurban</option>
+                                <option value="Mixt" selected>🔀 Mixt</option>
+                            </select>
+                        </div>
+                        <div class="form-group full">
+                            <label for="climate">Climatizare folosită pe segmentul anterior</label>
+                            <select id="climate">
+                                <option value="Oprit" selected>⏹️ Oprită / Doar ventilație</option>
+                                <option value="AC">❄️ AC (Răcire)</option>
+                                <option value="Căldură">🔥 Căldură (Pompă căldură / Rezistență)</option>
+                            </select>
+                        </div>
+                        <div class="form-group full" style="display:flex; gap:10px; margin-top:4px;">
+                            <button type="submit" class="btn btn-primary" id="submitBtn">Adaugă înregistrare</button>
+                            <button type="button" class="btn btn-settings" id="cancelEditBtn" style="display:none; min-width:120px; justify-content:center;">Anulează</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h2>📋 Istoric încărcări</h2>
+            </div>
+            <div class="panel-body">
+                <div class="filter-bar">
+                    <div style="flex:1; min-width:140px;">
+                        <label for="filterMonthSelect" style="font-size:11px; display:block; margin-bottom:3px;">Filtru Lună:</label>
+                        <select id="filterMonthSelect"><option value="all">Toate lunile</option></select>
+                    </div>
+                    <div style="flex:1; min-width:140px;">
+                        <label for="filterSourceSelect" style="font-size:11px; display:block; margin-bottom:3px;">Filtru Sursă:</label>
+                        <select id="filterSourceSelect">
+                            <option value="all">Toate sursele</option>
+                            <option value="home">🏡 Doar Acasă</option>
+                            <option value="external">⚡ Doar Externe</option>
+                            <option value="subscription">📜 Doar Abonament</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn btn-filter" id="btnQuickFilterExternal" style="margin-top:14px;">⚡ Doar încărcări externe</button>
+                </div>
+                <div class="table-wrap">
+                    <table id="logsTable">
+                        <thead>
+                            <tr>
+                                <th>Data</th><th>km</th><th>Baterie</th><th>Priză / Bat</th><th>Sursă / Rețea</th><th>Condiții</th><th>Cost</th><th>kWh/100km</th><th>Acțiuni</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsBody"></tbody>
+                    </table>
+                </div>
+                <div id="filteredTotals" style="margin-top: 12px; font-size: 14px; font-weight: 700; text-align: right; color: var(--text-main);">
+                    Total filtrat: 0.00 kWh | 0.00 RON
+                </div>
+                <div class="table-actions">
+                    <button id="exportCsvBtn" class="btn btn-export">⬇ Descarcă CSV (Filtru selectat)</button>
+                    <button id="exportPdfBtn" class="btn btn-settings">📄 Raport Print / PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: LUNAR -->
+    <div id="tab-lunar" class="tab-content">
+        <div class="panel no-print">
+            <div class="panel-header"><h2>📊 Evoluție & Comparație Lunar</h2></div>
+            <div class="panel-body"><div class="chart-wrap"><canvas id="monthlyBarChart"></canvas></div></div>
+        </div>
+        <div class="panel">
+            <div class="panel-header"><h2>📅 Sinteză Agregată pe Luni</h2></div>
+            <div class="panel-body">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Lună</th><th>Distanță (km)</th><th>kWh Total</th><th>Cost Total</th><th>Consum Mediu (Bat)</th><th>Cost Mediu</th><th>% Acasă</th></tr>
+                        </thead>
+                        <tbody id="monthlySummaryBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: COSTURI -->
+    <div id="tab-costuri" class="tab-content">
+        <p class="section-label" style="margin-top:4px;">Stare Abonament & Defalcare Cheltuieli</p>
+        <div class="stats-grid">
+            <div class="stat-card full" style="border-left-color: var(--info); background-color: var(--surface-alt);">
+                <h3>📜 Status Abonament Curent</h3>
+                <p id="statSubscriptionStatus">Folosiți: 0.0 / 60 kWh (Rămași: 60.0 kWh)</p>
+                <p class="sub" id="statSubscriptionStatusSub">—</p>
+            </div>
+            <div class="stat-card" style="border-left-color: var(--accent)">
+                <h3>Cheltuieli Acasă</h3><p id="statCostHomeTotal">0.00 RON</p><p class="sub" id="statKwhHomeTotal">0.0 kWh tot timpul</p>
+            </div>
+            <div class="stat-card" style="border-left-color: var(--purple)">
+                <h3>Cheltuieli Extern</h3><p id="statCostExternalTotal">0.00 RON</p><p class="sub" id="statKwhExternalTotal">0.0 kWh tot timpul</p>
+            </div>
+            <div class="stat-card" style="border-left-color: var(--info)">
+                <h3>Abonament (Total)</h3><p id="statCostSubscriptionTotal">0.00 RON</p><p class="sub" id="statKwhSubscriptionTotal">0.0 kWh din abonament</p>
+            </div>
+            <div class="stat-card" style="border-left-color: var(--warn)">
+                <h3>Preț Mediu Real/kWh</h3><p id="statAvgPricePerKwh">0.00 RON</p><p class="sub">Total RON / Total kWh</p>
+            </div>
+            <div class="stat-card full" style="border-left-color: var(--warn)">
+                <h3>Echivalent Acasă (Dacă încărcai 100% acasă)</h3><p id="statHomeCostEstimate">0.00 RON</p><p class="sub" id="statHomeTariffSub">La tarif de 1.3155 RON/kWh</p>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-header"><h2>🏢 Statistică Stații Publice din Oraș (Preț Real & Pierderi Măsurate)</h2></div>
+            <div class="panel-body">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Rețea Stație</th><th>Ședințe</th><th>kWh Contorizați</th><th>Cost Total (Amortizat)</th><th>Preț Real / kWh</th><th>Pierderi Medii Stație</th></tr>
+                        </thead>
+                        <tbody id="networkSummaryBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 5: ANALIZĂ -->
+    <div id="tab-analiza" class="tab-content">
+        <div class="panel">
+            <div class="panel-header"><h2>📈 Evoluție Consum & Cost pe Segmente (Istoric Complet)</h2></div>
+            <div class="panel-body">
+                <div class="chart-tabs">
+                    <button type="button" class="tab-btn active" id="tabKwhBtn">kWh/100km (Baterie)</button>
+                    <button type="button" class="tab-btn" id="tabRonAmortizedBtn" title="Distribuie proporțional costul abonamentului pe fiecare kWh din ciclu">RON/100km (Amortizat)</button>
+                    <button type="button" class="tab-btn" id="tabRonRawBtn" title="Costul brut facturat la acea sesiune">RON/100km (Brut)</button>
+                </div>
+                <div class="chart-wrap"><canvas id="consumptionChart"></canvas></div>
+            </div>
+        </div>
+        <div class="stats-grid">
+            <div class="panel half" style="grid-column: span 2; margin-bottom:0;">
+                <div class="panel-header"><h2>🌡️ Consum în Funcție de Temperatură</h2></div>
+                <div class="panel-body"><div class="chart-wrap-sm"><canvas id="tempBucketChart"></canvas></div></div>
+            </div>
+            <div class="panel half" style="grid-column: span 2; margin-bottom:0;">
+                <div class="panel-header"><h2>❄️ Impact Climatizare & Tip Traseu</h2></div>
+                <div class="panel-body">
+                    <p style="font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Climatizare (ponderat cu distanța)</p>
+                    <div class="factor-list" id="climateBreakdownList"></div>
+                    <p style="font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-top:14px;">Traseu Predominant</p>
+                    <div class="factor-list" id="routeBreakdownList"></div>
+                </div>
+            </div>
+        </div>
+        <p class="section-label">Sănătate Încărcător Chameleon & Sezonalitate</p>
+        <div class="stats-grid">
+            <div class="stat-card full" style="border-left-color: var(--info)">
+                <h3>❄️ Consum pe Anotimpuri (Din baterie)</h3>
+                <p id="statSeasons">❄️ Iarnă: — | ☀️ Vară: —</p>
+                <p class="sub" id="statTempExtremes">Sub 5°C: — | Peste 15°C: —</p>
+            </div>
+            <div class="stat-card half" style="border-left-color: var(--warn)">
+                <h3>🔌 Pierderi Reale Măsurate (Stații cu Contor)</h3>
+                <p id="statRealLossAvg">—</p>
+                <p class="sub" id="statRealLossSub">Calculat exclusiv din încărcările contorizate (fără estimările automate de acasă)</p>
+            </div>
+            <div class="stat-card" style="border-left-color: var(--accent)">
+                <h3>Trend Consum</h3><p id="statTrendConsum">—</p><p class="sub" id="statTrendSub">—</p>
+            </div>
+            <div class="stat-card" style="border-left-color: var(--purple)">
+                <h3>Total Încărcări</h3><p id="statTotalLogsCount">0 ședințe</p><p class="sub" id="statTotalDist">0 km parcurși</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 6: MAȘINĂ & SOH -->
+    <div id="tab-masina" class="tab-content">
+        <p class="section-label" style="margin-top:4px;">Scadențe Acte, Revizie & Bateria Auxiliară 12V</p>
+        <div class="stats-grid" id="maintCardsGrid">
+            <div class="stat-card" id="cardMaintItp"><h3>🛠️ ITP</h3><p id="txtMaintItp">Nesetat</p><p class="sub" id="subMaintItp">Setează data mai jos</p></div>
+            <div class="stat-card" id="cardMaintRca"><h3>🛡️ Asigurare RCA</h3><p id="txtMaintRca">Nesetat</p><p class="sub" id="subMaintRca">Setează data mai jos</p></div>
+            <div class="stat-card" id="cardMaintRov"><h3>🛣️ Rovinietă</h3><p id="txtMaintRov">Nesetat</p><p class="sub" id="subMaintRov">Setează data mai jos</p></div>
+            <div class="stat-card" id="cardMaint12v"><h3>🔋 Baterie 12V Zoe</h3><p id="txtMaint12v">Nesetată</p><p class="sub" id="subMaint12v">Recomandat schimb la 36–42 luni</p></div>
+            <div class="stat-card full" id="cardMaintService"><h3>🔧 Revizie / Filtru Habitaclu / Lichid Frână</h3><p id="txtMaintService">Nesetat</p><p class="sub" id="subMaintService">Setează data sau pragul de kilometraj</p></div>
+        </div>
+        <div class="panel">
+            <div class="panel-header">
+                <h2>🔋 Istoric & Curba SOH Baterie Tractiune</h2>
+                <span class="badge-source badge-home" id="sohSummaryBadge">SOH Curent: 85%</span>
+            </div>
+            <div class="panel-body">
+                <div class="chart-wrap-sm"><canvas id="sohHistoryChart"></canvas></div>
+                <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+                    Fiecare încărcare nouă își salvează automat SOH-ul activ la acel moment (astfel încât modificările viitoare de SOH nu alterează consumul istoric). Poți adăuga aici și măsurători CanZE / Service:
+                </p>
+                <div class="form-grid" style="grid-template-columns: repeat(4, 1fr); align-items: end;">
+                    <div class="form-group"><label for="sohEntryDate">Data citirii CanZE</label><input type="date" id="sohEntryDate"></div>
+                    <div class="form-group"><label for="sohEntryKm">Kilometraj (km)</label><input type="number" id="sohEntryKm" placeholder="ex: 174139"></div>
+                    <div class="form-group"><label for="sohEntryVal">SOH Măsurat (%)</label><input type="number" id="sohEntryVal" step="0.5" min="30" max="100" placeholder="ex: 85"></div>
+                    <div class="form-group"><button type="button" class="btn btn-export" id="addSohPointBtn" style="width:100%; justify-content:center;">+ Salvează punct SOH</button></div>
+                </div>
+                <div id="sohCheckpointsList" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;"></div>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-header"><h2>📅 Actualizare Date Acte & Mentenanță</h2></div>
+            <div class="panel-body">
+                <div class="settings-grid">
+                    <div class="form-group"><label for="remItpDate">Expirare ITP</label><input type="date" id="remItpDate"></div>
+                    <div class="form-group"><label for="remRcaDate">Expirare RCA</label><input type="date" id="remRcaDate"></div>
+                    <div class="form-group"><label for="remRovDate">Expirare Rovinietă</label><input type="date" id="remRovDate"></div>
+                    <div class="form-group"><label for="remBat12vDate">Data montării Bateriei 12V</label><input type="date" id="remBat12vDate"></div>
+                    <div class="form-group"><label for="remServiceDate">Data următoarei revizii</label><input type="date" id="remServiceDate"></div>
+                    <div class="form-group"><label for="remServiceKm">Kilometraj următoare revizie (km)</label><input type="number" id="remServiceKm" placeholder="ex: 185000" step="100"></div>
+                </div>
+                <br>
+                <button type="button" class="btn btn-primary" id="saveRemindersBtn" style="max-width:250px;">Salvează scadențele în Cloud</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 7: SETĂRI -->
+    <div id="tab-setari" class="tab-content">
+        <div class="panel">
+            <div class="panel-header"><h2>⚙ Setări Baterie, Stație Acasă 3.7 kW & Abonamente</h2></div>
+            <div class="panel-body">
+                <div class="settings-grid">
+                    <div class="settings-subtitle">🏡 Stație Acasă & Profil Baterie Zoe</div>
+                    <div class="form-group">
+                        <label for="cfgHomePreset">Preset Stație Acasă</label>
+                        <select id="cfgHomePreset">
+                            <option value="2.3">Priză 10A (2.3 kW · ~20% pierderi)</option>
+                            <option value="3.7" selected>Stație 16A (3.7 kW · ~15% pierderi)</option>
+                            <option value="7.4">Wallbox 32A (7.4 kW · ~11% pierderi)</option>
+                            <option value="11">Trifazat (11 kW · ~9% pierderi)</option>
+                            <option value="22">Trifazat (22 kW · ~8% pierderi)</option>
+                            <option value="custom">Personalizat</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label for="cfgHomeKw">Putere reală stație acasă (kW)</label><input type="number" id="cfgHomeKw" value="3.7" step="0.1" min="1" max="22"></div>
+                    <div class="form-group"><label for="cfgPierderiAcasa">Pierderi Chameleon acasă (%)</label><input type="number" id="cfgPierderiAcasa" value="15" step="0.5" min="0" max="40"></div>
+                    <div class="form-group"><label for="cfgBmsBalancingKwh">Egalizare BMS la 100% (kWh extra)</label><input type="number" id="cfgBmsBalancingKwh" value="0.35" step="0.05" min="0" max="2"></div>
+                    <div class="form-group"><label for="cfgTarifAcasa">Tarif curent acasă (RON/kWh)</label><input type="number" id="cfgTarifAcasa" value="1.3155" step="0.0001" min="0"></div>
+                    <div class="form-group"><label for="cfgCapNominal">Capacitate Nominală Baterie (kWh)</label><input type="number" id="cfgCapNominal" value="23.3" step="0.1"></div>
+                    <div class="form-group"><label for="cfgSoh">SOH Curent Baterie (%)</label><input type="number" id="cfgSoh" value="85" step="0.5" min="1" max="100"></div>
+                    <div class="form-group"><label for="cfgPierderi">Pierderi AC medii generale (%)</label><input type="number" id="cfgPierderi" value="10" step="1" min="0" max="40"></div>
+                    <div class="form-group"><label for="cfgDailyKm">Ritm zilnic estimat (km/zi)</label><input type="number" id="cfgDailyKm" value="35" step="1" min="1"></div>
+
+                    <div class="settings-subtitle">📜 Abonament Curent (Nou — nu afectează lunile trecute)</div>
+                    <div class="form-group"><label for="cfgAbonamentDeLa">Activ de la data</label><input type="date" id="cfgAbonamentDeLa" value="2026-11-01"></div>
+                    <div class="form-group"><label for="cfgAbonamentPanaLa">Valabil până la data</label><input type="date" id="cfgAbonamentPanaLa" value="2026-12-31"></div>
+                    <div class="form-group"><label for="cfgZiStart">Ziua de start lunară (1–28)</label><input type="number" id="cfgZiStart" value="6" min="1" max="28"></div>
+                    <div class="form-group"><label for="cfgCostAbo">Cost abonament curent (RON)</label><input type="number" id="cfgCostAbo" value="105" step="1"></div>
+                    <div class="form-group"><label for="cfgKwhIncluse">kWh incluși abonament curent</label><input type="number" id="cfgKwhIncluse" value="60" step="1"></div>
+                    <div class="form-group"><label for="cfgTarifDep">Tarif depășire curent (RON/kWh)</label><input type="number" id="cfgTarifDep" value="1.99" step="0.01"></div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="cfgModAbonament">Mod calcul abonament</label>
+                        <select id="cfgModAbonament">
+                            <option value="monthly">Ciclu lunar (se reînnoiește în ziua de start)</option>
+                            <option value="bundle">Pachet kWh unic (după epuizare se taxează depășirea RON/kWh)</option>
+                            <option value="bundle_renew">Pachet kWh auto-reînnoibil (activează pachet nou automat la epuizare)</option>
+                        </select>
+                    </div>
+
+                    <div class="settings-subtitle">🗂️ Abonament Vechi / Istoric (înainte de data de activare a celui nou)</div>
+                    <div class="form-group"><label for="cfgOldAbonamentPanaLa">Valabil până la data (vechi)</label><input type="date" id="cfgOldAbonamentPanaLa" value="2026-10-13"></div>
+                    <div class="form-group"><label for="cfgOldZiStart">Ziua de start veche (1–28)</label><input type="number" id="cfgOldZiStart" value="14" min="1" max="28"></div>
+                    <div class="form-group"><label for="cfgOldCostAbo">Cost abonament vechi (RON)</label><input type="number" id="cfgOldCostAbo" value="200" step="1"></div>
+                    <div class="form-group"><label for="cfgOldKwhIncluse">kWh incluși abonament vechi</label><input type="number" id="cfgOldKwhIncluse" value="120" step="1"></div>
+                    <div class="form-group"><label for="cfgOldTarifDep">Tarif depășire vechi (RON/kWh)</label><input type="number" id="cfgOldTarifDep" value="2.0" step="0.01"></div>
+
+                    <div class="settings-subtitle">⛽ Parametri Comparație Termice</div>
+                    <div class="form-group"><label for="cfgPretLitru">Preț litru carburant (RON)</label><input type="number" id="cfgPretLitru" value="7.2" step="0.01"></div>
+                    <div class="form-group"><label for="cfgConsumQ">Consum Qashqai (l/100km)</label><input type="number" id="cfgConsumQ" value="8.0" step="0.1"></div>
+                    <div class="form-group"><label for="cfgConsumF">Consum Ford (l/100km)</label><input type="number" id="cfgConsumF" value="11.0" step="0.1"></div>
+                </div>
+                <br>
+                <button class="btn btn-primary" id="saveSettings" style="max-width:220px">Salvează setările</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header"><h2>💾 Backup Complet & Restaurare Date (JSON v7.0)</h2></div>
+            <div class="panel-body">
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Salvează o copie completă a configurației, scadențelor, punctelor SOH și a tuturor încărcărilor sau restaurează dintr-un fișier JSON.</p>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-export" id="exportJsonBtn">⬇ Backup Complet JSON</button>
+                    <button type="button" class="btn btn-settings" id="importJsonBtn">⬆ Restaurare din JSON</button>
+                    <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;">
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header"><h2>🔐 Securitate Cloud Firestore & Autentificare</h2></div>
+            <div class="panel-body">
+                <p id="authDetailsText" style="font-size:13.5px; margin-bottom:12px;">Status: Verificare autentificare...</p>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+                    <button type="button" class="btn btn-quick" id="authToggleSettingsBtn">🔐 Conectare cu Google</button>
+                    <button type="button" class="btn btn-settings" id="copyUidBtn" style="display:none;">📋 Copiază UID</button>
+                    <button type="button" class="btn btn-settings" id="copyRulesBtn">📋 Copiază Reguli Firestore</button>
+                </div>
+                <div class="code-box" id="firestoreRulesPreview">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{collection}/{docId} {
+      allow read, write: if request.auth != null && request.auth.uid == "UID_TAU_AICI";
+    }
+  }
+}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast">
+    <span id="toastMsg"></span>
+    <button id="toastBtn" style="display:none;">Anulează</button>
+</div>
+
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+
+const appHeaderEl = document.getElementById('appHeader');
+if (appHeaderEl && 'ResizeObserver' in window) {
+    new ResizeObserver(() => {
+        document.documentElement.style.setProperty('--header-h', appHeaderEl.offsetHeight + 'px');
+    }).observe(appHeaderEl);
+}
+
+function setTxt(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+function setStyleColor(id, color) { const el = document.getElementById(id); if (el) el.style.color = color; }
+
+function parseDate(dateVal) {
+    if (!dateVal) return new Date(NaN);
+    if (dateVal instanceof Date) return dateVal;
+    if (typeof dateVal === 'object' && typeof dateVal.toDate === 'function') return dateVal.toDate();
+    const str = String(dateVal).trim();
+    const match = str.match(/(\d{1,2})[\.\/](\d{1,2})[\.\/](\d{4})[\s,T]+(\d{1,2}):(\d{2})/);
+    if (match) return new Date(+match[3], +match[2] - 1, +match[1], +match[4], +match[5]);
+    const dOnly = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (dOnly) return new Date(+dOnly[1], +dOnly[2] - 1, +dOnly[3]);
+    return new Date(str);
+}
+
+function toLocalInputValue(dateVal) {
+    const d = parseDate(dateVal);
+    if (isNaN(d.getTime())) return '';
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+function isoDay(dateVal) {
+    const d = parseDate(dateVal);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+function formatDurationHours(hoursFloat) {
+    const totalMins = Math.max(1, Math.round(hoursFloat * 60));
+    const h = Math.floor(totalMins / 60), m = totalMins % 60;
+    return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m} min`;
+}
+
+let cfg = {
+    capNominal: 23.3, soh: 85, pierderi: 10, homeKw: 3.7, pierderiAcasa: 15, bmsBalancingKwh: 0.35,
+    costAbo: 105, kwhIncluse: 60, tarifDep: 1.99, ziStart: 6, modAbonament: 'monthly',
+    abonamentDeLa: '2026-11-01', abonamentPanaLa: '2026-12-31',
+    oldCostAbo: 200, oldKwhIncluse: 120, oldTarifDep: 2.0, oldZiStart: 14, oldAbonamentPanaLa: '2026-10-13',
+    tarifAcasa: 1.3155, pretLitru: 7.2, dailyKm: 35, consumQ: 8.0, consumF: 11.0,
+    reminders: { itpDate: '', rcaDate: '', rovDate: '', bat12vDate: '', serviceDate: '', serviceKm: 0 },
+    sohHistory: []
+};
+
+function getCurrentCapUtil() { return (Number(cfg.capNominal) || 23.3) * ((Number(cfg.soh) || 85) / 100); }
+function getLogCapUtil(log) {
+    const nom = Number(log?.capNominal) > 0 ? Number(log.capNominal) : (Number(cfg.capNominal) || 23.3);
+    const s = Number(log?.soh) > 0 ? Number(log.soh) : (Number(cfg.soh) || 85);
+    return nom * (s / 100);
+}
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDIlGRpQGWtfdwrfZ3bllzM168UrcSyrkE",
+    authDomain: "zoe-charge-log.firebaseapp.com",
+    projectId: "zoe-charge-log",
+    storageBucket: "zoe-charge-log.firebasestorage.app",
+    messagingSenderId: "291247420360",
+    appId: "1:291247420360:web:bd06ec76d83b6969ea86fd"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+
+const collectionRef = db.collection('incarcari_zoe');
+const configDocRef = db.collection('config_zoe').doc('main');
+
+let chartInstance = null, monthlyChartInstance = null, tempBucketChartInstance = null, sohChartInstance = null;
+let currentLogs = [], processedLogs = [], cachedMonthsSorted = [], cachedTempBuckets = [];
+let cachedAvgStats = { avg: 15.0, winter: 17.5, summer: 13.8, odometer: 0 };
+let lastChartLabels = [], lastChartKwh = [], lastChartRonAmort = [], lastChartRonRaw = [];
+let activeChartMetric = 'kwh', activeTabId = 'tab-dashboard', manualKwhOverride = false;
+let renderQueued = false, toastTimeout = null, unsubscribeLogs = null, unsubscribeCfg = null;
+const pendingDeletes = new Map();
+const visibleLogs = logs => logs.filter(l => !pendingDeletes.has(l.id));
+
+function scheduleRender() {
+    if (renderQueued) return;
+    renderQueued = true;
+    requestAnimationFrame(() => { renderQueued = false; renderApp(visibleLogs(currentLogs)); });
+}
+
+function toast(msg, actionCallback = null, duration = 3500) {
+    const t = document.getElementById('toast'), msgEl = document.getElementById('toastMsg'), btnEl = document.getElementById('toastBtn');
+    if (toastTimeout) { clearTimeout(toastTimeout); toastTimeout = null; }
+    if (msgEl) msgEl.textContent = msg;
+    if (btnEl) {
+        if (actionCallback) {
+            btnEl.style.display = 'inline-block';
+            btnEl.onclick = () => { if (toastTimeout) clearTimeout(toastTimeout); actionCallback(); t.classList.remove('show'); };
+        } else { btnEl.style.display = 'none'; btnEl.onclick = null; }
+    }
+    if (t) {
+        t.classList.add('show');
+        toastTimeout = setTimeout(() => { t.classList.remove('show'); toastTimeout = null; }, duration);
+    }
+}
+
+function showFormError(msg) {
+    const alertEl = document.getElementById('formValidationAlert');
+    if (!alertEl) return;
+    if (!msg) { alertEl.style.display = 'none'; alertEl.textContent = ''; }
+    else { alertEl.textContent = '⚠️ ' + msg; alertEl.style.display = 'block'; alertEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+}
+
+function renderVisibleCharts() {
+    if (activeTabId === 'tab-lunar') renderMonthlyBarChart(cachedMonthsSorted);
+    else if (activeTabId === 'tab-analiza') {
+        const dataMap = { kwh: lastChartKwh, ron_amort: lastChartRonAmort, ron_raw: lastChartRonRaw };
+        renderChart(lastChartLabels, dataMap[activeChartMetric] || lastChartKwh);
+        renderTempBucketChart(cachedTempBuckets);
+    } else if (activeTabId === 'tab-masina') renderSohHistoryChart();
+}
+
+function activateTab(tabId) {
+    activeTabId = tabId;
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === tabId));
+    renderVisibleCharts();
+}
+
+document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => activateTab(btn.dataset.tab)));
+document.getElementById('dashMaintBannerBtn')?.addEventListener('click', () => activateTab('tab-masina'));
+
+function setAnalysisChartMetric(metric) {
+    activeChartMetric = metric;
+    document.getElementById('tabKwhBtn')?.classList.toggle('active', metric === 'kwh');
+    document.getElementById('tabRonAmortizedBtn')?.classList.toggle('active', metric === 'ron_amort');
+    document.getElementById('tabRonRawBtn')?.classList.toggle('active', metric === 'ron_raw');
+    renderVisibleCharts();
+}
+document.getElementById('tabKwhBtn')?.addEventListener('click', () => setAnalysisChartMetric('kwh'));
+document.getElementById('tabRonAmortizedBtn')?.addEventListener('click', () => setAnalysisChartMetric('ron_amort'));
+document.getElementById('tabRonRawBtn')?.addEventListener('click', () => setAnalysisChartMetric('ron_raw'));
+
+const useSubSelect = document.getElementById('useSubscription');
+const bsInput = document.getElementById('batteryStart');
+const beInput = document.getElementById('batteryEnd');
+const kwhInput = document.getElementById('kwh');
+const toggleAutoKwhBtn = document.getElementById('toggleAutoKwhBtn');
+
+function calcHomeAutoEnergy(startPct, endPct) {
+    const capUtil = getCurrentCapUtil(), delta = endPct - startPct;
+    if (!(delta > 0)) return null;
+    const kwhBat = (delta / 100) * capUtil;
+    const lossPct = Math.min(45, Math.max(0, Number(cfg.pierderiAcasa) || 15));
+    const bmsExtra = (endPct === 100 && startPct < 100) ? (Number(cfg.bmsBalancingKwh) || 0) : 0;
+    const kwhPlug = (kwhBat / (1 - lossPct / 100)) + bmsExtra;
+    const homeKw = Math.max(1, Number(cfg.homeKw) || 3.7);
+    let hours = kwhPlug / homeKw;
+    if (endPct > 90) hours += ((endPct - Math.max(90, startPct)) / 10) * 0.28;
+    const costRon = kwhPlug * (Number(cfg.tarifAcasa) || 0);
+    return { kwhBat, kwhPlug, lossKwh: kwhPlug - kwhBat, lossPct, bmsExtra, hours, costRon, homeKw };
+}
+
+function syncAutoKwhUI(recalcValue = true) {
+    const source = useSubSelect?.value || 'home', isHome = source === 'home';
+    const helperEl = document.getElementById('kwhAutoHelper'), hintBadge = document.getElementById('formStationHint');
+    const netContainer = document.getElementById('networkContainer'), costContainer = document.getElementById('customCostContainer');
+
+    if (netContainer) netContainer.style.display = isHome ? 'none' : 'flex';
+    if (costContainer) costContainer.style.display = source === 'external' ? 'flex' : 'none';
+
+    const homeKw = Number(cfg.homeKw) || 3.7;
+    if (hintBadge) {
+        if (isHome) {
+            hintBadge.className = 'badge-source badge-home';
+            hintBadge.textContent = !manualKwhOverride ? `🏡 Stație Acasă ${homeKw} kW · Auto-kWh activ` : `🏡 Acasă · Mod manual kWh`;
+        } else if (source === 'subscription') {
+            hintBadge.className = 'badge-source badge-sub';
+            hintBadge.textContent = '📜 Oraș Abonament · Introdu kWh de pe stație';
+        } else {
+            hintBadge.className = 'badge-source badge-external';
+            hintBadge.textContent = '⚡ Oraș Extern · Introdu kWh și costul de pe stație';
+        }
+    }
+
+    if (toggleAutoKwhBtn) {
+        if (isHome) {
+            toggleAutoKwhBtn.style.display = 'inline-block';
+            toggleAutoKwhBtn.className = !manualKwhOverride ? 'auto-pill' : 'auto-pill manual';
+            toggleAutoKwhBtn.textContent = !manualKwhOverride ? `⚡ Auto din % (${homeKw} kW)` : '✍️ Manual — click pt. Auto din %';
+        } else toggleAutoKwhBtn.style.display = 'none';
+    }
+
+    const sVal = bsInput?.value !== '' ? Number(bsInput.value) : null;
+    const eVal = beInput?.value !== '' ? Number(beInput.value) : null;
+    const validDelta = sVal !== null && eVal !== null && eVal > sVal && sVal >= 0 && eVal <= 100;
+
+    if (isHome && !manualKwhOverride) {
+        kwhInput?.classList.add('auto-filled');
+        if (kwhInput) kwhInput.placeholder = `Calculat automat din % la ${homeKw} kW...`;
+        if (validDelta) {
+            const res = calcHomeAutoEnergy(sVal, eVal);
+            if (recalcValue && kwhInput && res) kwhInput.value = res.kwhPlug.toFixed(2);
+            if (helperEl && res) {
+                const bmsTxt = res.bmsExtra > 0 ? ` (incl. +${res.bmsExtra.toFixed(2)} kWh egalizare BMS 100%)` : '';
+                helperEl.innerHTML = `⚡ <strong>Auto ${res.homeKw} kW:</strong> +<strong>${res.kwhBat.toFixed(2)} kWh</strong> în baterie + <strong>${res.lossKwh.toFixed(2)} kWh</strong> pierderi (${res.lossPct}%)${bmsTxt} = <strong>${res.kwhPlug.toFixed(2)} kWh</strong> priză · ⏱ <strong>~${formatDurationHours(res.hours)}</strong> · 💰 <strong>~${res.costRon.toFixed(2)} RON</strong>`;
+            }
+        } else if (helperEl) {
+            if (recalcValue && kwhInput && !document.getElementById('editingId')?.value) kwhInput.value = '';
+            helperEl.innerHTML = `Introdu <strong>Baterie start (%)</strong> și <strong>Baterie final (%)</strong> — kWh se vor completa automat pentru stația de <strong>${homeKw} kW</strong> (${cfg.pierderiAcasa}% pierderi Chameleon).`;
+        }
+    } else {
+        kwhInput?.classList.remove('auto-filled');
+        if (kwhInput) kwhInput.placeholder = isHome ? 'Introdu kWh manual...' : 'Introdu exact kWh afișați pe stația din oraș...';
+        const typedKwh = Number(kwhInput?.value) || 0;
+        if (helperEl) {
+            if (validDelta && typedKwh > 0) {
+                const kwhBat = ((eVal - sVal) / 100) * getCurrentCapUtil();
+                if (kwhBat <= typedKwh * 1.03) {
+                    const realLoss = Math.max(0, (1 - kwhBat / typedKwh) * 100);
+                    helperEl.innerHTML = `📊 <strong>Randament măsurat pe stație:</strong> +<strong>${kwhBat.toFixed(2)} kWh</strong> stocați în baterie din <strong>${typedKwh.toFixed(2)} kWh</strong> contorizați → Pierderi reale: <strong>${realLoss.toFixed(1)}%</strong> (Randament ${(100 - realLoss).toFixed(1)}%)`;
+                } else {
+                    helperEl.innerHTML = `ℹ️ ΔSoC (${sVal}% → ${eVal}%) corespunde la ~<strong>${kwhBat.toFixed(2)} kWh</strong> în baterie (verifică procentele sau kWh de pe stație).`;
+                }
+            } else if (!isHome) {
+                helperEl.innerHTML = `În oraș stația îți afișează kWh contorizați — introdu valoarea de pe ecran pentru a măsura automat randamentul real al stației.`;
+            } else {
+                helperEl.innerHTML = `Mod manual activat. Apasă pe <strong>„✍️ Manual — click pt. Auto din %”</strong> dacă vrei recalcularea automată pe stația de ${homeKw} kW.`;
+            }
+        }
+    }
+}
+
+bsInput?.addEventListener('input', () => syncAutoKwhUI(true));
+beInput?.addEventListener('input', () => syncAutoKwhUI(true));
+document.querySelectorAll('[data-soc-end]').forEach(chip => chip.addEventListener('click', () => { if (beInput) { beInput.value = chip.dataset.socEnd; syncAutoKwhUI(true); } }));
+kwhInput?.addEventListener('input', () => { if ((useSubSelect?.value || 'home') === 'home' && !manualKwhOverride) manualKwhOverride = true; syncAutoKwhUI(false); });
+toggleAutoKwhBtn?.addEventListener('click', () => { manualKwhOverride = !manualKwhOverride; syncAutoKwhUI(true); });
+useSubSelect?.addEventListener('change', () => {
+    const isHome = useSubSelect.value === 'home', isEditing = Boolean(document.getElementById('editingId')?.value);
+    if (!isHome) { if (!manualKwhOverride && !isEditing && kwhInput) kwhInput.value = ''; manualKwhOverride = true; }
+    else if (!isEditing) manualKwhOverride = false;
+    syncAutoKwhUI(true);
+});
+
+function updatePlannerUI() {
+    const curSoc = Math.min(99, Math.max(0, Number(document.getElementById('planCurSoc')?.value) || 0));
+    const targetSoc = Math.min(100, Math.max(curSoc + 1, Number(document.getElementById('planTargetSoc')?.value) || 80));
+    const powerSel = document.getElementById('planPowerKw')?.value || 'home';
+    const departVal = document.getElementById('planDepartTime')?.value || '07:30';
+    const capUtil = getCurrentCapUtil();
+    const powerPresets = {
+        'home': { kw: Number(cfg.homeKw) || 3.7, loss: Number(cfg.pierderiAcasa) || 15, isHome: true },
+        '2.3': { kw: 2.3, loss: 20, isHome: true },
+        '7.4': { kw: 7.4, loss: 11, isHome: true },
+        '11': { kw: 11.0, loss: 9, isHome: false },
+        '22': { kw: 22.0, loss: 8, isHome: false }
+    };
+    const st = powerPresets[powerSel] || powerPresets.home;
+    const homeOpt = document.querySelector('#planPowerKw option[value="home"]');
+    if (homeOpt) homeOpt.textContent = `🏡 Acasă (${st.isHome && powerSel === 'home' ? st.kw : (cfg.homeKw || 3.7)} kW)`;
+
+    const kwhBat = ((targetSoc - curSoc) / 100) * capUtil;
+    const bmsExtra = (targetSoc === 100 && curSoc < 100) ? (Number(cfg.bmsBalancingKwh) || 0.35) : 0;
+    const kwhPlug = (kwhBat / (1 - st.loss / 100)) + bmsExtra;
+
+    let hours = kwhPlug / st.kw;
+    if (targetSoc > 90) hours += ((targetSoc - Math.max(90, curSoc)) / 10) * (st.kw >= 11 ? 0.38 : 0.28);
+
+    const [depH, depM] = departVal.split(':').map(Number);
+    let startStr = '—';
+    if (!Number.isNaN(depH) && !Number.isNaN(depM)) {
+        const startMins = (((depH * 60 + depM) - Math.round(hours * 60)) % 1440 + 1440) % 1440;
+        startStr = `Conectează la ${String(Math.floor(startMins / 60)).padStart(2, '0')}:${String(startMins % 60).padStart(2, '0')} (pt. ${departVal})`;
+    }
+
+    const estCost = kwhPlug * (Number(cfg.tarifAcasa) || 0);
+    const avgCons = cachedAvgStats.avg || 15.0;
+    const rangeNow = ((curSoc / 100) * capUtil / avgCons) * 100;
+    const rangeAfter = ((targetSoc / 100) * capUtil / avgCons) * 100;
+    const rangeAfterWinter = ((targetSoc / 100) * capUtil / (cachedAvgStats.winter || avgCons * 1.18)) * 100;
+
+    setTxt('planResDuration', `~${formatDurationHours(hours)}`);
+    setTxt('planResStartAt', startStr);
+    setTxt('planResKwh', `${kwhPlug.toFixed(2)} kWh`);
+    setTxt('planResBatKwh', `În baterie: +${kwhBat.toFixed(2)} kWh`);
+    setTxt('planResCost', `~${estCost.toFixed(2)} RON`);
+    setTxt('planResLossInfo', `${st.kw} kW · Pierderi ~${st.loss}%`);
+    setTxt('planResRangeAfter', `~${rangeAfter.toFixed(0)} km`);
+    setTxt('planResRangeNow', `Acum: ~${rangeNow.toFixed(0)} km (❄️ iarnă țintă: ~${rangeAfterWinter.toFixed(0)} km)`);
+    document.querySelectorAll('[data-plan-target]').forEach(btn => btn.classList.toggle('active', Number(btn.dataset.planTarget) === targetSoc));
+}
+
+['planCurSoc', 'planTargetSoc', 'planPowerKw', 'planDepartTime'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', updatePlannerUI);
+    document.getElementById(id)?.addEventListener('change', updatePlannerUI);
+});
+document.querySelectorAll('[data-plan-target]').forEach(btn => btn.addEventListener('click', () => { const el = document.getElementById('planTargetSoc'); if (el) { el.value = btn.dataset.planTarget; updatePlannerUI(); } }));
+
+const homePresetSelect = document.getElementById('cfgHomePreset');
+homePresetSelect?.addEventListener('change', () => {
+    const p = { '2.3': { kw: 2.3, loss: 20 }, '3.7': { kw: 3.7, loss: 15 }, '7.4': { kw: 7.4, loss: 11 }, '11': { kw: 11.0, loss: 9 }, '22': { kw: 22.0, loss: 8 } }[homePresetSelect.value];
+    if (p) { document.getElementById('cfgHomeKw').value = p.kw; document.getElementById('cfgPierderiAcasa').value = p.loss; }
+});
+
+function startFirestoreListeners() {
+    if (unsubscribeCfg) unsubscribeCfg();
+    if (unsubscribeLogs) unsubscribeLogs();
+
+    unsubscribeCfg = configDocRef.onSnapshot(doc => {
+        if (doc.exists) {
+            const data = doc.data();
+            cfg = {
+                ...cfg, ...data,
+                homeKw: data.homeKw !== undefined ? Number(data.homeKw) : 3.7,
+                pierderiAcasa: data.pierderiAcasa !== undefined ? Number(data.pierderiAcasa) : 15,
+                bmsBalancingKwh: data.bmsBalancingKwh !== undefined ? Number(data.bmsBalancingKwh) : 0.35,
+                modAbonament: data.modAbonament || 'monthly',
+                abonamentDeLa: data.abonamentDeLa || '2026-11-01',
+                oldCostAbo: data.oldCostAbo !== undefined ? Number(data.oldCostAbo) : 200,
+                oldKwhIncluse: data.oldKwhIncluse !== undefined ? Number(data.oldKwhIncluse) : 120,
+                oldTarifDep: data.oldTarifDep !== undefined ? Number(data.oldTarifDep) : 2.0,
+                oldZiStart: data.oldZiStart !== undefined ? Number(data.oldZiStart) : 14,
+                oldAbonamentPanaLa: data.oldAbonamentPanaLa !== undefined ? data.oldAbonamentPanaLa : '2026-10-13',
+                reminders: { ...cfg.reminders, ...(data.reminders || {}) },
+                sohHistory: Array.isArray(data.sohHistory) ? data.sohHistory : []
+            };
+            syncCfgToInputs();
+            syncAutoKwhUI(false);
+            scheduleRender();
+        }
+    }, err => { if (err.code === 'permission-denied') toast('🔒 Acces restricționat Firestore. Conectează-te cu Google!', null, 6000); });
+
+    unsubscribeLogs = collectionRef.onSnapshot(snapshot => {
+        const logs = [];
+        snapshot.forEach(doc => logs.push({ id: doc.id, ...doc.data() }));
+        logs.sort((a, b) => (parseDate(a.date) - parseDate(b.date)) || ((Number(a.km) || 0) - (Number(b.km) || 0)));
+        currentLogs = logs;
+        scheduleRender();
+    }, err => {
+        toast('❌ Eroare citire: ' + (err.code === 'permission-denied' ? 'Acces blocat de regulile Firestore — apasă „🔐 Conectare”.' : err.message), null, 6000);
+    });
+}
+
+let currentUser = null;
+async function handleAuthClick() {
+    if (currentUser) { await auth.signOut(); toast('👋 Te-ai deconectat.'); }
+    else {
+        try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); toast('✅ Autentificat cu succes!'); }
+        catch (err) { toast('❌ Eroare autentificare: ' + err.message, null, 5500); }
+    }
+}
+document.getElementById('authStatusBtn')?.addEventListener('click', handleAuthClick);
+document.getElementById('authToggleSettingsBtn')?.addEventListener('click', handleAuthClick);
+
+auth.onAuthStateChanged(user => {
+    currentUser = user;
+    const headerBtn = document.getElementById('authStatusBtn'), settingsBtn = document.getElementById('authToggleSettingsBtn');
+    const copyUidBtn = document.getElementById('copyUidBtn'), rulesPreview = document.getElementById('firestoreRulesPreview');
+    if (user) {
+        const shortName = user.displayName ? user.displayName.split(' ')[0] : (user.email || 'Cont');
+        if (headerBtn) { headerBtn.textContent = `🟢 ${shortName}`; headerBtn.title = `Conectat ca ${user.email || user.uid} (Click pentru deconectare)`; }
+        if (settingsBtn) settingsBtn.textContent = '🚪 Deconectare';
+        if (copyUidBtn) { copyUidBtn.style.display = 'inline-flex'; copyUidBtn.onclick = () => { navigator.clipboard.writeText(user.uid); toast('📋 UID copiat în clipboard!'); }; }
+        setTxt('authDetailsText', `Conectat ca ${user.email || 'utilizator'} · UID: ${user.uid}`);
+        if (rulesPreview) rulesPreview.textContent = `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /{collection}/{docId} {\n      allow read, write: if request.auth != null && request.auth.uid == "${user.uid}";\n    }\n  }\n}`;
+    } else {
+        if (headerBtn) { headerBtn.textContent = '🔐 Conectare'; headerBtn.title = 'Autentificare Google pentru securizare Firestore'; }
+        if (settingsBtn) settingsBtn.textContent = '🔐 Conectare cu Google';
+        if (copyUidBtn) copyUidBtn.style.display = 'none';
+        setTxt('authDetailsText', 'Status: Neautentificat. Conectează-te cu Google pentru sincronizare securizată.');
+        if (rulesPreview) rulesPreview.textContent = `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /{collection}/{docId} {\n      allow read, write: if request.auth != null && request.auth.uid == "UID_TAU_AICI";\n    }\n  }\n}`;
+    }
+    startFirestoreListeners();
+});
+
+document.getElementById('copyRulesBtn')?.addEventListener('click', () => {
+    navigator.clipboard.writeText(document.getElementById('firestoreRulesPreview')?.textContent || '');
+    toast('📋 Reguli Firestore copiate!');
+});
+
+async function saveCfg() {
+    ['capNominal', 'soh', 'pierderi', 'homeKw', 'pierderiAcasa', 'bmsBalancingKwh', 'costAbo', 'kwhIncluse', 'tarifDep', 'ziStart', 'oldCostAbo', 'oldKwhIncluse', 'oldTarifDep', 'oldZiStart', 'tarifAcasa', 'pretLitru', 'dailyKm', 'consumQ', 'consumF'].forEach(k => {
+        const el = document.getElementById('cfg' + k.charAt(0).toUpperCase() + k.slice(1));
+        if (el) cfg[k] = Number(el.value);
+    });
+    ['abonamentDeLa', 'abonamentPanaLa', 'oldAbonamentPanaLa'].forEach(k => {
+        const el = document.getElementById('cfg' + k.charAt(0).toUpperCase() + k.slice(1));
+        if (el) cfg[k] = el.value;
+    });
+    const modAbonamentEl = document.getElementById('cfgModAbonament');
+    if (modAbonamentEl) cfg.modAbonament = modAbonamentEl.value;
+    try {
+        await configDocRef.set(cfg, { merge: true });
+        syncAutoKwhUI(true);
+        scheduleRender();
+        toast('✅ Setări salvate în Cloud Firestore!');
+    } catch(err) { toast('❌ Eroare salvare setări: ' + err.message); }
+}
+
+function syncCfgToInputs() {
+    const map = { CapNominal: 'capNominal', Soh: 'soh', Pierderi: 'pierderi', HomeKw: 'homeKw', PierderiAcasa: 'pierderiAcasa', BmsBalancingKwh: 'bmsBalancingKwh', CostAbo: 'costAbo', KwhIncluse: 'kwhIncluse', TarifDep: 'tarifDep', ZiStart: 'ziStart', OldCostAbo: 'oldCostAbo', OldKwhIncluse: 'oldKwhIncluse', OldTarifDep: 'oldTarifDep', OldZiStart: 'oldZiStart', TarifAcasa: 'tarifAcasa', PretLitru: 'pretLitru', DailyKm: 'dailyKm', ConsumQ: 'consumQ', ConsumF: 'consumF' };
+    Object.entries(map).forEach(([suffix, key]) => { const el = document.getElementById('cfg' + suffix); if (el && cfg[key] !== undefined) el.value = cfg[key]; });
+    ['AbonamentDeLa', 'AbonamentPanaLa', 'OldAbonamentPanaLa'].forEach(suffix => { const key = suffix.charAt(0).toLowerCase() + suffix.slice(1), el = document.getElementById('cfg' + suffix); if (el) el.value = cfg[key] || ''; });
+    const modAbonamentEl = document.getElementById('cfgModAbonament');
+    if (modAbonamentEl) modAbonamentEl.value = cfg.modAbonament || 'monthly';
+    if (homePresetSelect) homePresetSelect.value = ['2.3', '3.7', '7.4', '11', '22'].includes(String(cfg.homeKw)) ? String(cfg.homeKw) : 'custom';
+
+    const rem = cfg.reminders || {};
+    Object.entries({ remItpDate: rem.itpDate || '', remRcaDate: rem.rcaDate || '', remRovDate: rem.rovDate || '', remBat12vDate: rem.bat12vDate || '', remServiceDate: rem.serviceDate || '', remServiceKm: rem.serviceKm || '' }).forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.value = val; });
+}
+
+const themeToggle = document.getElementById('themeToggle');
+function applyTheme(dark) {
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    if (themeToggle) themeToggle.textContent = dark ? '☀️' : '🌙';
+    localStorage.setItem('zoe_theme', dark ? 'dark' : 'light');
+    if (processedLogs.length > 0) renderVisibleCharts();
+}
+themeToggle?.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') !== 'dark'));
+applyTheme(localStorage.getItem('zoe_theme') === 'dark');
+
+document.getElementById('saveSettings')?.addEventListener('click', saveCfg);
+
+document.getElementById('quickAddBtn')?.addEventListener('click', () => {
+    activateTab('tab-incarcari');
+    if (processedLogs.length === 0) { document.getElementById('km')?.focus(); return toast('Nu există încărcări anterioare — introdu prima înregistrare.'); }
+    const last = processedLogs[processedLogs.length - 1], kmEl = document.getElementById('km');
+    if (useSubSelect) useSubSelect.value = 'home';
+    manualKwhOverride = false;
+    if (kmEl) kmEl.value = Number(last.km) + (Number(cfg.dailyKm) || 35);
+    if (bsInput) bsInput.value = Math.max(15, Math.min(60, Number(last.batteryEnd) - 45));
+    if (beInput) beInput.value = 80;
+    setDefaultDate();
+    showFormError(null);
+    syncAutoKwhUI(true);
+    document.getElementById('formPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => kmEl?.focus(), 200);
+    toast('⚡ Pre-completat cu auto-calcul pe stația de ' + (cfg.homeKw || 3.7) + ' kW!');
+});
+
+const chargeFormEl = document.getElementById('chargeForm');
+chargeFormEl?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    showFormError(null);
+    const submitBtn = document.getElementById('submitBtn'), editingId = document.getElementById('editingId')?.value;
+    if (submitBtn) submitBtn.disabled = true;
+
+    const chargeType = useSubSelect?.value || 'home', isSub = chargeType === 'subscription';
+    const isAutoEstimated = (chargeType === 'home' && !manualKwhOverride);
+    if (isAutoEstimated) syncAutoKwhUI(true);
+
+    const entry = {
+        date: document.getElementById('date')?.value || toLocalInputValue(new Date()),
+        km: Number(document.getElementById('km')?.value || 0),
+        batteryStart: Number(bsInput?.value || 0),
+        batteryEnd: Number(beInput?.value || 0),
+        kwh: Number(kwhInput?.value || 0),
+        kwhEstimated: isAutoEstimated,
+        soh: Number(cfg.soh) || 85,
+        capNominal: Number(cfg.capNominal) || 23.3,
+        stationNetwork: chargeType === 'home' ? null : (document.getElementById('stationNetwork')?.value || 'Altă stație'),
+        temp: document.getElementById('temp')?.value !== '' ? Number(document.getElementById('temp')?.value) : null,
+        driveType: document.getElementById('driveType')?.value || 'Mixt',
+        climate: document.getElementById('climate')?.value || 'Oprit',
+        isSubscription: isSub,
+        chargeType,
+        unitPrice: chargeType === 'home' ? cfg.tarifAcasa : null,
+        manualCost: chargeType === 'external' ? (Number(document.getElementById('cost')?.value) || 0) : 0,
+    };
+
+    if (editingId) {
+        const existing = currentLogs.find(l => l.id === editingId);
+        if (existing) {
+            if (chargeType === 'home' && existing.unitPrice != null) entry.unitPrice = existing.unitPrice;
+            if (existing.soh != null) entry.soh = existing.soh;
+            if (existing.capNominal != null) entry.capNominal = existing.capNominal;
+        }
+    } else entry.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+
+    const others = visibleLogs(currentLogs).filter(l => l.id !== editingId && !isNaN(parseDate(l.date).getTime()));
+    const entryDate = parseDate(entry.date);
+    const prev = [...others].reverse().find(l => parseDate(l.date) <= entryDate);
+    const next = others.find(l => parseDate(l.date) >= entryDate);
+
+    let invalid = null;
+    if (isNaN(entryDate.getTime())) invalid = 'Data introdusă este invalidă.';
+    else if (!(entry.kwh > 0)) invalid = 'Energia încărcată (kWh) trebuie să fie mai mare decât 0.';
+    else if (entry.batteryStart < 0 || entry.batteryEnd > 100 || entry.batteryEnd < entry.batteryStart) invalid = 'Bateria finală trebuie să fie între 0–100% și >= bateria inițială.';
+    else if (isAutoEstimated && entry.batteryEnd === entry.batteryStart) invalid = 'Pentru calcul automat kWh acasă, procentul final trebuie să fie mai mare decât cel inițial.';
+    else if (prev && entry.km < prev.km) invalid = `Kilometrajul (${entry.km.toLocaleString('ro-RO')} km) nu poate fi mai mic decât înregistrarea anterioară (${Number(prev.km).toLocaleString('ro-RO')} km).`;
+    else if (next && entry.km > next.km) invalid = `Kilometrajul (${entry.km.toLocaleString('ro-RO')} km) nu poate depăși înregistrarea ulterioară (${Number(next.km).toLocaleString('ro-RO')} km).`;
+
+    if (invalid) { showFormError(invalid); toast('❌ ' + invalid, null, 5000); if (submitBtn) submitBtn.disabled = false; return; }
+
+    try {
+        if (editingId) { await collectionRef.doc(editingId).update(entry); toast('✅ Înregistrare modificată!'); resetEditMode(); }
+        else {
+            await collectionRef.add(entry);
+            this.reset();
+            if (useSubSelect) useSubSelect.value = 'home';
+            manualKwhOverride = false;
+            setDefaultDate();
+            syncAutoKwhUI(true);
+            toast('✅ Înregistrare salvată!');
+        }
+    } catch(err) { showFormError(err.message); toast('❌ Eroare: ' + err.message, null, 5000); }
+    finally { if (submitBtn) submitBtn.disabled = false; }
+});
+
+function resetEditMode() {
+    const editIdEl = document.getElementById('editingId');
+    if (editIdEl) editIdEl.value = '';
+    setTxt('submitBtn', 'Adaugă înregistrare');
+    setTxt('formTitle', '+ Adaugă înregistrare nouă');
+    showFormError(null);
+    const cancelBtn = document.getElementById('cancelEditBtn');
+    if (cancelBtn) cancelBtn.style.display = 'none';
+    if (chargeFormEl) chargeFormEl.reset();
+    if (useSubSelect) useSubSelect.value = 'home';
+    manualKwhOverride = false;
+    setDefaultDate();
+    syncAutoKwhUI(true);
+}
+document.getElementById('cancelEditBtn')?.addEventListener('click', resetEditMode);
+
+document.getElementById('logsBody')?.addEventListener('click', function(e) {
+    const editBtn = e.target.closest('.btn-edit'), deleteBtn = e.target.closest('.btn-delete');
+    if (editBtn) {
+        const log = processedLogs.find(l => l.id === editBtn.dataset.id);
+        if (!log) return;
+        document.getElementById('editingId').value = log.id;
+        const cType = log.chargeType || (log.isSubscription ? 'subscription' : 'external');
+        manualKwhOverride = !(cType === 'home' && log.kwhEstimated === true);
+        Object.entries({
+            'date': toLocalInputValue(log.date), 'km': log.km, 'batteryStart': log.batteryStart, 'batteryEnd': log.batteryEnd,
+            'kwh': log.kwh, 'temp': log.temp !== undefined && log.temp !== null ? log.temp : '', 'driveType': log.driveType || 'Mixt',
+            'climate': log.climate || 'Oprit', 'useSubscription': cType, 'stationNetwork': log.stationNetwork || 'Altă stație', 'cost': log.manualCost || 0
+        }).forEach(([fId, val]) => { const el = document.getElementById(fId); if (el) el.value = val; });
+        syncAutoKwhUI(false);
+        showFormError(null);
+        setTxt('submitBtn', 'Salvează modificările');
+        setTxt('formTitle', '✏️ Editează înregistrarea');
+        document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+        activateTab('tab-incarcari');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    if (deleteBtn) {
+        const id = deleteBtn.dataset.id;
+        if (!id || pendingDeletes.has(id)) return;
+        pendingDeletes.set(id, setTimeout(async () => {
+            if (pendingDeletes.has(id)) {
+                try { await collectionRef.doc(id).delete(); } catch(err) { toast('❌ Eroare ștergere: ' + err.message); }
+                pendingDeletes.delete(id);
+            }
+        }, 5000));
+        scheduleRender();
+        toast('🗑 Înregistrare în curs de ștergere...', () => {
+            clearTimeout(pendingDeletes.get(id));
+            pendingDeletes.delete(id);
+            scheduleRender();
+            toast('↩️ Ștergere anulată!');
+        }, 5000);
+    }
+});
+
+const filterMonthSelect = document.getElementById('filterMonthSelect');
+const filterSourceSelect = document.getElementById('filterSourceSelect');
+const btnQuickFilterExternal = document.getElementById('btnQuickFilterExternal');
+function syncExternalFilterBtn() { if (btnQuickFilterExternal && filterSourceSelect) btnQuickFilterExternal.classList.toggle('active', filterSourceSelect.value === 'external'); }
+filterMonthSelect?.addEventListener('change', () => renderTableAndStats());
+filterSourceSelect?.addEventListener('change', () => { syncExternalFilterBtn(); renderTableAndStats(); });
+btnQuickFilterExternal?.addEventListener('click', () => {
+    if (!filterSourceSelect) return;
+    filterSourceSelect.value = filterSourceSelect.value === 'external' ? 'all' : 'external';
+    syncExternalFilterBtn();
+    renderTableAndStats();
+});
+
+function getSubscriptionCycleKey(dateVal, customStartDay = null) {
+    const d = parseDate(dateVal);
+    let year = d.getFullYear(), month = d.getMonth();
+    const startDay = Math.min(28, Math.max(1, Number(customStartDay ?? cfg.ziStart ?? 1)));
+    if (d.getDate() < startDay) { month -= 1; if (month < 0) { month = 11; year -= 1; } }
+    return `${year}-${String(month + 1).padStart(2, '0')}`;
+}
+
+function renderApp(logs) {
+    const badDates = logs.filter(l => isNaN(parseDate(l.date).getTime()));
+    if (badDates.length) {
+        toast(`⚠️ ${badDates.length} înregistrare(i) cu dată invalidă sunt excluse din calcule.`, null, 6000);
+        logs = logs.filter(l => !isNaN(parseDate(l.date).getTime()));
+    }
+
+    const newCycleTracker = {}, oldCycleTracker = {}, subGroupTotals = {};
+    let bundleUsedKwh = 0, bundlesPurchased = 0;
+    const newFrom = cfg.abonamentDeLa || '', newTo = cfg.abonamentPanaLa || '', oldTo = cfg.oldAbonamentPanaLa || '';
+
+    processedLogs = logs.map(log => {
+        const chargeType = log.chargeType || (log.isSubscription ? 'subscription' : 'external');
+        const logDay = isoDay(log.date), cycleKey = getSubscriptionCycleKey(log.date, cfg.ziStart);
+        const plugKwh = Number(log.kwh) || 0, logCapUtil = getLogCapUtil(log);
+        let sessionCost = 0, subscriptionBaseCost = 0, planGap = false, subGroupKey = null;
+
+        if (chargeType === 'subscription') {
+            const isNewSub = (!newFrom || logDay >= newFrom) && (!newTo || logDay <= newTo);
+            const isOldSub = Boolean(newFrom && logDay < newFrom) && (!oldTo || logDay <= oldTo);
+            const pkgLimit = Math.max(0.01, Number(cfg.kwhIncluse) || 60);
+
+            if (isNewSub) {
+                if (cfg.modAbonament === 'bundle') {
+                    subGroupKey = 'bundle-single';
+                    if (bundleUsedKwh === 0 && plugKwh > 0) { subscriptionBaseCost = Number(cfg.costAbo) || 0; bundlesPurchased = 1; }
+                    const prevUsed = bundleUsedKwh;
+                    bundleUsedKwh += plugKwh;
+                    if (bundleUsedKwh > pkgLimit) sessionCost = (bundleUsedKwh - Math.max(pkgLimit, prevUsed)) * (Number(cfg.tarifDep) || 0);
+                } else if (cfg.modAbonament === 'bundle_renew') {
+                    let remAlloc = plugKwh;
+                    while (remAlloc > 1e-9) {
+                        if (bundleUsedKwh === 0 || bundleUsedKwh >= pkgLimit - 1e-9) { subscriptionBaseCost += Number(cfg.costAbo) || 0; bundlesPurchased += 1; bundleUsedKwh = 0; }
+                        const take = Math.min(remAlloc, pkgLimit - bundleUsedKwh);
+                        bundleUsedKwh += take; remAlloc -= take;
+                    }
+                    subGroupKey = 'bundle-renew-pool';
+                } else {
+                    subGroupKey = 'new-' + getSubscriptionCycleKey(log.date, cfg.ziStart);
+                    const prev = newCycleTracker[subGroupKey] || 0, next = prev + plugKwh;
+                    if (prev === 0 && plugKwh > 0) subscriptionBaseCost = Number(cfg.costAbo) || 0;
+                    if (next > pkgLimit) sessionCost = Math.min(plugKwh, next - pkgLimit) * (Number(cfg.tarifDep) || 0);
+                    newCycleTracker[subGroupKey] = next;
+                }
+            } else if (isOldSub) {
+                const oldLimit = Number(cfg.oldKwhIncluse) || 120;
+                subGroupKey = 'old-' + getSubscriptionCycleKey(log.date, cfg.oldZiStart);
+                const prev = oldCycleTracker[subGroupKey] || 0, next = prev + plugKwh;
+                if (prev === 0 && plugKwh > 0) subscriptionBaseCost = Number(cfg.oldCostAbo) || 0;
+                if (next > oldLimit) sessionCost = Math.min(plugKwh, next - oldLimit) * (Number(cfg.oldTarifDep) || 0);
+                oldCycleTracker[subGroupKey] = next;
+            } else planGap = true;
+        } else if (chargeType === 'home') sessionCost = plugKwh * Number(log.unitPrice ?? cfg.tarifAcasa);
+        else sessionCost = Number(log.manualCost) || 0;
+
+        const computedCost = sessionCost + subscriptionBaseCost;
+        if (subGroupKey) {
+            if (!subGroupTotals[subGroupKey]) subGroupTotals[subGroupKey] = { kwh: 0, cost: 0 };
+            subGroupTotals[subGroupKey].kwh += plugKwh;
+            subGroupTotals[subGroupKey].cost += computedCost;
+        }
+
+        const deltaSoc = Number(log.batteryEnd) - Number(log.batteryStart);
+        const kwhStoredSoc = deltaSoc > 0 ? (deltaSoc / 100) * logCapUtil : null;
+        const isMetered = (log.kwhEstimated !== true) && (chargeType !== 'home' || log.kwhEstimated === false);
+        const realLossPct = (isMetered && kwhStoredSoc !== null && plugKwh > 0 && kwhStoredSoc <= plugKwh * 1.02)
+            ? Math.max(0, (1 - (kwhStoredSoc / plugKwh)) * 100) : null;
+
+        return {
+            ...log, chargeType, logCapUtil, computedCost, amortizedCost: computedCost, subGroupKey, cycleKey, planGap,
+            kwhStoredSoc, isMetered, realLossPct, segDist: null, segKwhBat: null, segKwhPer100: null, segRonRawPer100: null, segRonAmortPer100: null
+        };
+    });
+
+    processedLogs.forEach(log => {
+        if (log.subGroupKey && subGroupTotals[log.subGroupKey]?.kwh > 0) {
+            const grp = subGroupTotals[log.subGroupKey];
+            log.amortizedCost = (Number(log.kwh) || 0) * (grp.cost / grp.kwh);
+        }
+    });
+
+    let pendingRawCost = 0, pendingAmortCost = 0;
+    for (let i = 1; i < processedLogs.length; i++) {
+        const prevLog = processedLogs[i - 1], curLog = processedLogs[i], dist = Number(curLog.km) - Number(prevLog.km);
+        if (dist === 0) { pendingRawCost += curLog.computedCost; pendingAmortCost += curLog.amortizedCost; }
+        else if (dist > 0) {
+            curLog.segDist = dist;
+            curLog.segRonRawPer100 = ((curLog.computedCost + pendingRawCost) / dist) * 100;
+            curLog.segRonAmortPer100 = ((curLog.amortizedCost + pendingAmortCost) / dist) * 100;
+            pendingRawCost = 0; pendingAmortCost = 0;
+            const socUsed = Number(prevLog.batteryEnd) - Number(curLog.batteryStart);
+            if (socUsed > 0) { curLog.segKwhBat = (socUsed / 100) * curLog.logCapUtil; curLog.segKwhPer100 = (curLog.segKwhBat / dist) * 100; }
+        }
+    }
+
+    if (cfg.modAbonament === 'bundle') {
+        const rem = Math.max(0, cfg.kwhIncluse - bundleUsedKwh), over = Math.max(0, bundleUsedKwh - cfg.kwhIncluse);
+        setTxt('statSubscriptionStatus', `Folosiți din pachet: ${bundleUsedKwh.toFixed(1)} / ${cfg.kwhIncluse} kWh (Rămași: ${rem.toFixed(1)} kWh${over > 0 ? ` · Depășire: ${over.toFixed(1)} kWh` : ''})`);
+        setTxt('statSubscriptionStatusSub', `Abonament activ din ${cfg.abonamentDeLa || '—'} · Mod Pachet Unic.`);
+    } else if (cfg.modAbonament === 'bundle_renew') {
+        const rem = bundlesPurchased === 0 ? cfg.kwhIncluse : Math.max(0, cfg.kwhIncluse - bundleUsedKwh);
+        setTxt('statSubscriptionStatus', `Pachet #${Math.max(1, bundlesPurchased)}: ${bundleUsedKwh.toFixed(1)} / ${cfg.kwhIncluse} kWh (Rămași: ${rem.toFixed(1)} kWh)`);
+        setTxt('statSubscriptionStatusSub', `Abonament activ din ${cfg.abonamentDeLa || '—'} · Auto-reînnoire pachet (${bundlesPurchased} pachete activate).`);
+    } else {
+        const usedCurrent = newCycleTracker['new-' + getSubscriptionCycleKey(new Date(), cfg.ziStart)] || 0;
+        setTxt('statSubscriptionStatus', `Folosiți în ciclul curent: ${usedCurrent.toFixed(1)} / ${cfg.kwhIncluse} kWh (Rămași: ${Math.max(0, cfg.kwhIncluse - usedCurrent).toFixed(1)} kWh)`);
+        setTxt('statSubscriptionStatusSub', `Abonament activ din ${cfg.abonamentDeLa || '—'} · Se reînnoiește în ziua ${cfg.ziStart || 1} a lunii.`);
+    }
+
+    populateMonthFilterOptions(processedLogs);
+    renderGeneralAndEnvStats(processedLogs);
+    renderTableAndStats();
+    renderMonthlyAggregates();
+    renderNetworkStats(processedLogs);
+    renderMaintenanceAndSoh(processedLogs);
+    updatePlannerUI();
+    renderVisibleCharts();
+}
+
+function populateMonthFilterOptions(logs) {
+    if (!filterMonthSelect) return;
+    const currentSel = filterMonthSelect.value;
+    filterMonthSelect.innerHTML = '<option value="all">Toate lunile</option>';
+    const monthsSet = new Set();
+    logs.forEach(l => { const d = parseDate(l.date); monthsSet.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`); });
+    Array.from(monthsSet).sort().reverse().forEach(mKey => {
+        const [y, m] = mKey.split('-');
+        const monthName = new Date(+y, +m - 1, 1).toLocaleDateString('ro-RO', { month: 'long', year: 'numeric' });
+        const opt = document.createElement('option');
+        opt.value = mKey;
+        opt.textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+        filterMonthSelect.appendChild(opt);
+    });
+    if (currentSel && (currentSel === 'all' || monthsSet.has(currentSel))) filterMonthSelect.value = currentSel;
+}
+
+function renderGeneralAndEnvStats(logs) {
+    let totalPlugKwh = 0, grandTotalCost = 0, homeKwhAll = 0, externalKwhAll = 0, subscriptionKwhAll = 0;
+    let homeCostAll = 0, externalCostAll = 0, subscriptionCostAll = 0;
+    let winterBatKwh = 0, winterSocKm = 0, summerBatKwh = 0, summerSocKm = 0, cold5Kwh = 0, cold5Km = 0, warm15Kwh = 0, warm15Km = 0;
+    let validKwhList = [], socKwhSum = 0, socKmSum = 0, cityLossPlugSum = 0, cityLossStoredSum = 0, cityLossCount = 0;
+
+    const tempBuckets = [
+        { label: 'Îngheț (< 0°C)', kwh: 0, km: 0, color: '#3182ce' },
+        { label: 'Rece (0–10°C)', kwh: 0, km: 0, color: '#00b894' },
+        { label: 'Optim (10–20°C)', kwh: 0, km: 0, color: '#00d2a0' },
+        { label: 'Cald (> 20°C)', kwh: 0, km: 0, color: '#dd6b20' }
+    ];
+    const climateAgg = { 'Oprit': { label: '⏹️ Oprită', kwh: 0, km: 0 }, 'AC': { label: '❄️ AC (Răcire)', kwh: 0, km: 0 }, 'Căldură': { label: '🔥 Căldură', kwh: 0, km: 0 } };
+    const routeAgg = { 'Urban': { label: '🏙️ Urban', kwh: 0, km: 0 }, 'Mixt': { label: '🔀 Mixt', kwh: 0, km: 0 }, 'Extraurban': { label: '🛣️ Extraurban', kwh: 0, km: 0 } };
+    const fullChartLabels = [], fullChartKwh = [], fullChartRonAmort = [], fullChartRonRaw = [];
+    const capUtil = getCurrentCapUtil();
+
+    logs.forEach(log => {
+        const plug = Number(log.kwh) || 0;
+        totalPlugKwh += plug; grandTotalCost += log.computedCost;
+        if (log.chargeType === 'home') { homeKwhAll += plug; homeCostAll += log.computedCost; }
+        else if (log.chargeType === 'external') { externalKwhAll += plug; externalCostAll += log.computedCost; }
+        else if (log.chargeType === 'subscription') { subscriptionKwhAll += plug; subscriptionCostAll += log.computedCost; }
+
+        if (log.chargeType !== 'home' && log.realLossPct !== null && log.kwhStoredSoc !== null) {
+            cityLossPlugSum += plug; cityLossStoredSum += log.kwhStoredSoc; cityLossCount += 1;
+        }
+
+        if (log.segDist && log.segDist > 0) {
+            const d = parseDate(log.date);
+            fullChartLabels.push(d.toLocaleDateString('ro-RO') + ' ' + d.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' }));
+            fullChartKwh.push(log.segKwhPer100 !== null ? Number(log.segKwhPer100.toFixed(2)) : null);
+            fullChartRonAmort.push(log.segRonAmortPer100 !== null ? Number(log.segRonAmortPer100.toFixed(2)) : null);
+            fullChartRonRaw.push(log.segRonRawPer100 !== null ? Number(log.segRonRawPer100.toFixed(2)) : null);
+
+            if (log.segKwhPer100 !== null && log.segKwhBat !== null) {
+                const kwhSeg = log.segKwhBat, distSeg = log.segDist;
+                validKwhList.push(log.segKwhPer100);
+                socKwhSum += kwhSeg; socKmSum += distSeg;
+                if ([11, 12, 1, 2, 3].includes(d.getMonth() + 1)) { winterBatKwh += kwhSeg; winterSocKm += distSeg; }
+                else { summerBatKwh += kwhSeg; summerSocKm += distSeg; }
+
+                if (log.temp !== null && log.temp !== undefined && log.temp !== '') {
+                    const t = Number(log.temp);
+                    if (!Number.isNaN(t)) {
+                        const bi = t < 0 ? 0 : t < 10 ? 1 : t <= 20 ? 2 : 3;
+                        tempBuckets[bi].kwh += kwhSeg; tempBuckets[bi].km += distSeg;
+                        if (t <= 5) { cold5Kwh += kwhSeg; cold5Km += distSeg; }
+                        if (t >= 15) { warm15Kwh += kwhSeg; warm15Km += distSeg; }
+                    }
+                }
+                const climKey = climateAgg[log.climate] ? log.climate : 'Oprit';
+                climateAgg[climKey].kwh += kwhSeg; climateAgg[climKey].km += distSeg;
+                const rKey = routeAgg[log.driveType] ? log.driveType : 'Mixt';
+                routeAgg[rKey].kwh += kwhSeg; routeAgg[rKey].km += distSeg;
+            }
+        }
+    });
+
+    lastChartLabels = fullChartLabels; lastChartKwh = fullChartKwh; lastChartRonAmort = fullChartRonAmort; lastChartRonRaw = fullChartRonRaw;
+    cachedTempBuckets = tempBuckets;
+
+    const totalBatteryKwhEst = (homeKwhAll * (1 - (Number(cfg.pierderiAcasa) || 15) / 100)) + ((externalKwhAll + subscriptionKwhAll) * (1 - (Number(cfg.pierderi) || 10) / 100));
+    setTxt('statTotalCost', grandTotalCost.toFixed(2) + ' RON');
+    setTxt('statTotalKwh', totalPlugKwh.toFixed(2) + ' kWh');
+    setTxt('statBatteryVsPlug', `Priză: ${totalPlugKwh.toFixed(1)} kWh | În baterie: ~${totalBatteryKwhEst.toFixed(1)} kWh`);
+
+    if (cityLossCount > 0 && cityLossPlugSum > 0) {
+        const realCityLoss = Math.max(0, (1 - cityLossStoredSum / cityLossPlugSum) * 100);
+        setTxt('statRealLossAvg', `${realCityLoss.toFixed(1)}% pierderi pe stațiile din oraș (randament ${(100 - realCityLoss).toFixed(1)}%)`);
+        setTxt('statRealLossSub', `Măsurat pe ${cityLossCount} încărcări publice contorizate (${cityLossStoredSum.toFixed(1)} kWh în bat. din ${cityLossPlugSum.toFixed(1)} kWh contor) · Acasă setat: ${cfg.pierderiAcasa}%`);
+    } else {
+        setTxt('statRealLossAvg', `Acasă ${cfg.homeKw || 3.7} kW: ~${cfg.pierderiAcasa}% pierderi setate`);
+        setTxt('statRealLossSub', 'Încărcările din oraș cu contor vor afișa aici randamentul real măsurat al încărcătorului Chameleon.');
+    }
+
+    let avgConsumption = 15.0, totalDistAll = 0;
+    const currentOdometer = logs.length > 0 ? Number(logs[logs.length - 1].km) : 0;
+    if (logs.length > 1) {
+        totalDistAll = Number(logs[logs.length - 1].km) - Number(logs[0].km);
+        if (socKmSum > 0) avgConsumption = (socKwhSum / socKmSum) * 100;
+    }
+
+    const avgWinterNum = winterSocKm > 0 ? (winterBatKwh / winterSocKm) * 100 : avgConsumption * 1.18;
+    const avgSummerNum = summerSocKm > 0 ? (summerBatKwh / summerSocKm) * 100 : avgConsumption * 0.92;
+    cachedAvgStats = { avg: avgConsumption, winter: avgWinterNum, summer: avgSummerNum, odometer: currentOdometer };
+
+    setTxt('statTotalDist', `${totalDistAll.toLocaleString('ro-RO')} km`);
+    setTxt('statTotalLogsCount', `${logs.length} încărcări`);
+    setTxt('statAvgKwh', socKmSum > 0 ? avgConsumption.toFixed(2) + ' kWh/100km' : '— kWh/100km');
+
+    const costForDist = logs.length > 1 ? grandTotalCost - logs[0].computedCost : grandTotalCost;
+    const realCostPer100 = totalDistAll > 0 ? (costForDist / totalDistAll) * 100 : 0;
+    setTxt('statAvgCostReal', realCostPer100 > 0 ? `${realCostPer100.toFixed(2)} RON/100km` : '— RON/100km');
+
+    const dailyKm = Number(cfg.dailyKm) || 35, yearlyKm = dailyKm * 365;
+    const homeLossFactor = Math.min(0.95, Math.max(0, (Number(cfg.pierderiAcasa) || 15) / 100));
+    const homeProjectedPer100 = (avgConsumption / (1 - homeLossFactor)) * (Number(cfg.tarifAcasa) || 0);
+    const projectedAnnualCost = ((realCostPer100 > 0 ? realCostPer100 : homeProjectedPer100) / 100) * yearlyKm;
+
+    setTxt('statYearProjection', `Proiecție an (${dailyKm} km/zi): ~${projectedAnnualCost.toFixed(0)} RON`);
+    setTxt('statAvgCostProj', `Acasă (${cfg.homeKw || 3.7} kW): ~${homeProjectedPer100.toFixed(2)} RON/100km`);
+
+    const range100 = (capUtil / avgConsumption) * 100;
+    setTxt('statHealthOverview', `SOH: ${cfg.soh}% | Cap. Utilă: ${capUtil.toFixed(2)} kWh | Km Actuali: ${currentOdometer > 0 ? currentOdometer.toLocaleString('ro-RO') + ' km' : '—'}`);
+    setTxt('statRangeOverview', `Autonomie est. (100%): ~${range100.toFixed(0)} km | (80%): ~${(range100 * 0.8).toFixed(0)} km | Utilizabil (20% → 80%): ~${(range100 * 0.6).toFixed(0)} km`);
+
+    setTxt('statCostHomeTotal', `${homeCostAll.toFixed(2)} RON`); setTxt('statKwhHomeTotal', `${homeKwhAll.toFixed(1)} kWh acasă`);
+    setTxt('statCostExternalTotal', `${externalCostAll.toFixed(2)} RON`); setTxt('statKwhExternalTotal', `${externalKwhAll.toFixed(1)} kWh extern`);
+    setTxt('statCostSubscriptionTotal', `${subscriptionCostAll.toFixed(2)} RON`); setTxt('statKwhSubscriptionTotal', `${subscriptionKwhAll.toFixed(1)} kWh din abonament`);
+    setTxt('statAvgPricePerKwh', `~${(totalPlugKwh > 0 ? grandTotalCost / totalPlugKwh : 0).toFixed(2)} RON/kWh`);
+    setTxt('statHomeCostEstimate', `~${(totalPlugKwh * cfg.tarifAcasa).toFixed(2)} RON`);
+    setTxt('statHomeTariffSub', `La tarif de ${Number(cfg.tarifAcasa).toFixed(4)} RON/kWh`);
+
+    const now = new Date(), currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    let cmHome = 0, cmExt = 0, cmSub = 0, cmTot = 0;
+    logs.forEach(l => {
+        const d = parseDate(l.date);
+        if (`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` === currentMonthKey) {
+            const k = Number(l.kwh) || 0; cmTot += k;
+            if (l.chargeType === 'home') cmHome += k; else if (l.chargeType === 'external') cmExt += k; else cmSub += k;
+        }
+    });
+    setTxt('statCurrentMonthHomePct', `În luna curentă ai încărcat ${(cmTot > 0 ? (cmHome / cmTot) * 100 : 0).toFixed(1)}% acasă`);
+    setTxt('statCurrentMonthHomeSub', `${cmHome.toFixed(1)} kWh acasă · ${cmExt.toFixed(1)} kWh extern · ${cmSub.toFixed(1)} kWh abonament`);
+
+    const last3 = validKwhList.slice(-3), last5 = validKwhList.slice(-5);
+    const m3Num = last3.length > 0 ? last3.reduce((a, b) => a + b, 0) / last3.length : null;
+    const m5Num = last5.length > 0 ? last5.reduce((a, b) => a + b, 0) / last5.length : null;
+    setTxt('statMovingAvgs', `M3: ${m3Num !== null ? m3Num.toFixed(1) : '—'} | M5: ${m5Num !== null ? m5Num.toFixed(1) : '—'} kWh/100km`);
+
+    if (m3Num !== null && validKwhList.length >= 4) {
+        const diff = m3Num - avgConsumption, sign = diff > 0 ? '+' : '';
+        setTxt('statTrendConsum', Math.abs(diff) < 0.3 ? `➡️ Stabil (${sign}${diff.toFixed(1)})` : diff < 0 ? `📉 În scădere (${diff.toFixed(1)})` : `📈 În creștere (+${diff.toFixed(1)})`);
+        setTxt('statTrendSub', `M3 (${m3Num.toFixed(1)}) vs Medie (${avgConsumption.toFixed(1)} kWh/100km)`);
+    } else { setTxt('statTrendConsum', 'Date insuficiente'); setTxt('statTrendSub', 'Minim 4 segmente cu consum valid'); }
+
+    setTxt('statSeasons', `❄️ Iarnă (Nov–Mar): ${winterSocKm > 0 ? avgWinterNum.toFixed(1) : '—'} | ☀️ Vară (Apr–Oct): ${summerSocKm > 0 ? avgSummerNum.toFixed(1) : '—'} kWh/100km`);
+    setTxt('statTempExtremes', `🌡️ Frig (≤5°C): ${cold5Km > 0 ? `${((cold5Kwh / cold5Km) * 100).toFixed(1)} kWh/100km (${cold5Km.toFixed(0)} km)` : 'fără date ≤5°C'} · Cald (≥15°C): ${warm15Km > 0 ? `${((warm15Kwh / warm15Km) * 100).toFixed(1)} kWh/100km (${warm15Km.toFixed(0)} km)` : 'fără date ≥15°C'}`);
+
+    renderFactorLists(climateAgg, routeAgg);
+
+    if (totalDistAll > 0) {
+        const costQ = (totalDistAll / 100) * cfg.consumQ * cfg.pretLitru, costF = (totalDistAll / 100) * cfg.consumF * cfg.pretLitru;
+        const ecoQ = costQ - costForDist, ecoF = costF - costForDist, evPerKm = costForDist / totalDistAll;
+        const kmToProfit = (eco, l100) => { const gap = (l100 * cfg.pretLitru) / 100 - evPerKm; return gap > 0 ? '~' + Math.ceil(Math.abs(eco) / gap) + ' km' : 'nu se atinge la costurile actuale'; };
+        if (ecoQ >= 0) { setTxt('statEconomyQashqai', `🟢 +${ecoQ.toFixed(0)} RON economisiți față de Qashqai (${cfg.consumQ}l/100km)`); setStyleColor('statEconomyQashqai', 'var(--accent)'); }
+        else { setTxt('statEconomyQashqai', `⏳ Qashqai (${cfg.consumQ}l): mai ai ${kmToProfit(ecoQ, cfg.consumQ)} până la profit net (${ecoQ.toFixed(0)} RON)`); setStyleColor('statEconomyQashqai', 'var(--warn)'); }
+        if (ecoF >= 0) { setTxt('statEconomyFord', `🟢 +${ecoF.toFixed(0)} RON economisiți față de Ford (${cfg.consumF}l/100km)`); setStyleColor('statEconomyFord', 'var(--accent)'); }
+        else { setTxt('statEconomyFord', `⏳ Ford (${cfg.consumF}l): mai ai ${kmToProfit(ecoF, cfg.consumF)} până la profit net (${ecoF.toFixed(0)} RON)`); setStyleColor('statEconomyFord', 'var(--warn)'); }
+    } else { setTxt('statEconomyQashqai', 'Adaugă cel puțin 2 încărcări la kilometraje diferite pentru calcul…'); setStyleColor('statEconomyQashqai', 'var(--text-main)'); setTxt('statEconomyFord', ''); }
+}
+
+function renderFactorLists(climateAgg, routeAgg) {
+    const climEl = document.getElementById('climateBreakdownList'), routeEl = document.getElementById('routeBreakdownList');
+    const baseOprit = climateAgg['Oprit'].km > 0 ? (climateAgg['Oprit'].kwh / climateAgg['Oprit'].km) * 100 : null;
+    if (climEl) {
+        climEl.innerHTML = Object.entries(climateAgg).map(([key, item]) => {
+            if (item.km <= 0) return `<div class="factor-row"><span>${item.label}</span><span style="color:var(--text-muted)">Fără drumuri</span></div>`;
+            const avg = (item.kwh / item.km) * 100;
+            let deltaBadge = '';
+            if (key !== 'Oprit' && baseOprit !== null && baseOprit > 0) {
+                const diff = avg - baseOprit, pct = (diff / baseOprit) * 100, sign = diff >= 0 ? '+' : '';
+                deltaBadge = `<span class="badge-source ${diff > 1.5 ? 'badge-warn' : 'badge-home'}">${sign}${diff.toFixed(1)} kWh (${sign}${pct.toFixed(0)}%)</span>`;
+            }
+            return `<div class="factor-row"><span><strong>${item.label}</strong> <small style="color:var(--text-muted)">(${item.km.toFixed(0)} km)</small></span><span><strong>${avg.toFixed(2)}</strong> kWh/100km ${deltaBadge}</span></div>`;
+        }).join('');
+    }
+    if (routeEl) {
+        routeEl.innerHTML = Object.values(routeAgg).map(item => {
+            if (item.km <= 0) return `<div class="factor-row"><span>${item.label}</span><span style="color:var(--text-muted)">Fără drumuri</span></div>`;
+            return `<div class="factor-row"><span><strong>${item.label}</strong> <small style="color:var(--text-muted)">(${item.km.toFixed(0)} km)</small></span><span><strong>${((item.kwh / item.km) * 100).toFixed(2)}</strong> kWh/100km</span></div>`;
+        }).join('');
+    }
+}
+
+function renderNetworkStats(logs) {
+    const tbody = document.getElementById('networkSummaryBody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    const netMap = {};
+    logs.filter(l => l.chargeType !== 'home').forEach(l => {
+        const net = l.stationNetwork || 'Stație nespecificată (Istoric)';
+        if (!netMap[net]) netMap[net] = { net, count: 0, kwh: 0, amortCost: 0, lossPlug: 0, lossBat: 0, lossCount: 0 };
+        const g = netMap[net], plug = Number(l.kwh) || 0;
+        g.count += 1; g.kwh += plug; g.amortCost += l.amortizedCost;
+        if (l.realLossPct !== null && l.kwhStoredSoc !== null) { g.lossPlug += plug; g.lossBat += l.kwhStoredSoc; g.lossCount += 1; }
+    });
+    const rows = Object.values(netMap).sort((a, b) => b.kwh - a.kwh);
+    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:16px;">Nu există încărcări la stații publice din oraș.</td></tr>'; return; }
+    rows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td><strong>${esc(r.net)}</strong></td><td>${r.count}</td><td>${r.kwh.toFixed(2)} kWh</td><td><strong>${r.amortCost.toFixed(2)} RON</strong></td><td>${r.kwh > 0 ? (r.amortCost / r.kwh).toFixed(2) + ' RON/kWh' : '—'}</td><td>${r.lossPlug > 0 ? `${Math.max(0, (1 - r.lossBat / r.lossPlug) * 100).toFixed(1)}% (${r.lossCount} ses.)` : '—'}</td>`;
+        tbody.appendChild(tr);
+    });
+}
+
+function renderMaintenanceAndSoh() {
+    const rem = cfg.reminders || {}, today = new Date(); today.setHours(0, 0, 0, 0);
+    const curKm = cachedAvgStats.odometer || 0, alerts = [];
+
+    function evalDateItem(dateStr, label, cardId, txtId, subId) {
+        const card = document.getElementById(cardId);
+        if (!dateStr) { if (card) card.style.borderLeftColor = 'var(--border)'; setTxt(txtId, 'Nesetat'); setTxt(subId, 'Setează data în formularul de mai jos'); return; }
+        const target = parseDate(dateStr), diffDays = Math.ceil((target - today) / 86400000), fmt = target.toLocaleDateString('ro-RO');
+        if (diffDays < 0) { if (card) card.style.borderLeftColor = 'var(--danger)'; setTxt(txtId, `🔴 Expirat (${Math.abs(diffDays)} zile)`); setTxt(subId, `Data scadentă: ${fmt}`); alerts.push({ level: 'danger', msg: `${label} expirat de ${Math.abs(diffDays)} zile!` }); }
+        else if (diffDays <= 30) { if (card) card.style.borderLeftColor = 'var(--warn)'; setTxt(txtId, `🟠 În ${diffDays} zile`); setTxt(subId, `Expiră pe ${fmt}`); alerts.push({ level: 'warn', msg: `${label} expiră în ${diffDays} zile (${fmt})` }); }
+        else { if (card) card.style.borderLeftColor = 'var(--accent)'; setTxt(txtId, `🟢 Activ (${diffDays} zile)`); setTxt(subId, `Valabil până pe ${fmt}`); }
+    }
+    evalDateItem(rem.itpDate, 'ITP', 'cardMaintItp', 'txtMaintItp', 'subMaintItp');
+    evalDateItem(rem.rcaDate, 'RCA', 'cardMaintRca', 'txtMaintRca', 'subMaintRca');
+    evalDateItem(rem.rovDate, 'Rovinietă', 'cardMaintRov', 'txtMaintRov', 'subMaintRov');
+
+    const card12v = document.getElementById('cardMaint12v');
+    if (rem.bat12vDate) {
+        const inst = parseDate(rem.bat12vDate), monthsAge = Math.max(0, Math.floor((today - inst) / (86400000 * 30.4375)));
+        if (monthsAge >= 42) { if (card12v) card12v.style.borderLeftColor = 'var(--danger)'; setTxt('txtMaint12v', `🔴 ${monthsAge} luni vechime`); setTxt('subMaint12v', `Montată pe ${inst.toLocaleDateString('ro-RO')} — schimb preventiv recomandat!`); alerts.push({ level: 'danger', msg: `Bateria 12V are ${monthsAge} luni` }); }
+        else if (monthsAge >= 33) { if (card12v) card12v.style.borderLeftColor = 'var(--warn)'; setTxt('txtMaint12v', `🟠 ${monthsAge} luni vechime`); setTxt('subMaint12v', `Montată pe ${inst.toLocaleDateString('ro-RO')} — verifică tensiunea 12V`); alerts.push({ level: 'warn', msg: `Bateria 12V are ${monthsAge} luni` }); }
+        else { if (card12v) card12v.style.borderLeftColor = 'var(--accent)'; setTxt('txtMaint12v', `🟢 ${monthsAge} luni vechime`); setTxt('subMaint12v', `Montată pe ${inst.toLocaleDateString('ro-RO')} (optim < 36 luni)`); }
+    } else { if (card12v) card12v.style.borderLeftColor = 'var(--border)'; setTxt('txtMaint12v', 'Nesetată'); setTxt('subMaint12v', 'Recomandat schimb preventiv la 36–42 luni pe Zoe'); }
+
+    const cardSrv = document.getElementById('cardMaintService'), srvParts = [];
+    let srvSeverity = 'ok';
+    if (rem.serviceDate) {
+        const sDate = parseDate(rem.serviceDate), sDays = Math.ceil((sDate - today) / 86400000);
+        srvParts.push(`Data: ${sDate.toLocaleDateString('ro-RO')} (${sDays >= 0 ? 'în ' + sDays + ' zile' : 'depășită cu ' + Math.abs(sDays) + ' zile'})`);
+        if (sDays < 0) srvSeverity = 'danger'; else if (sDays <= 30 && srvSeverity !== 'danger') srvSeverity = 'warn';
+    }
+    if (Number(rem.serviceKm) > 0 && curKm > 0) {
+        const remKm = Number(rem.serviceKm) - curKm;
+        srvParts.push(`Km țintă: ${Number(rem.serviceKm).toLocaleString('ro-RO')} km (${remKm >= 0 ? 'mai ai ' + remKm.toLocaleString('ro-RO') + ' km' : 'depășit cu ' + Math.abs(remKm).toLocaleString('ro-RO') + ' km'})`);
+        if (remKm < 0) srvSeverity = 'danger'; else if (remKm <= 1000 && srvSeverity !== 'danger') srvSeverity = 'warn';
+    }
+    if (srvParts.length) {
+        if (cardSrv) cardSrv.style.borderLeftColor = srvSeverity === 'danger' ? 'var(--danger)' : srvSeverity === 'warn' ? 'var(--warn)' : 'var(--accent)';
+        setTxt('txtMaintService', srvSeverity === 'danger' ? '🔴 Revizie scadentă!' : srvSeverity === 'warn' ? '🟠 Revizie apropiată' : '🟢 În grafic');
+        setTxt('subMaintService', srvParts.join(' · '));
+        if (srvSeverity !== 'ok') alerts.push({ level: srvSeverity, msg: 'Revizie apropiată / scadentă' });
+    } else { if (cardSrv) cardSrv.style.borderLeftColor = 'var(--border)'; setTxt('txtMaintService', 'Nesetat'); setTxt('subMaintService', 'Setează data sau pragul de kilometraj'); }
+
+    const banner = document.getElementById('dashMaintBanner');
+    if (banner) {
+        if (alerts.length > 0) { banner.style.display = 'flex'; banner.classList.toggle('danger', alerts.some(a => a.level === 'danger')); setTxt('dashMaintBannerText', '🔔 Atenție Mașină: ' + alerts.map(a => a.msg).join(' · ')); }
+        else banner.style.display = 'none';
+    }
+
+    setTxt('sohSummaryBadge', `SOH Curent: ${cfg.soh}% (${getCurrentCapUtil().toFixed(2)} kWh utili)`);
+    const sohKmInput = document.getElementById('sohEntryKm');
+    if (sohKmInput && !sohKmInput.value && curKm > 0) sohKmInput.placeholder = `ex: ${curKm}`;
+    const sohDateInput = document.getElementById('sohEntryDate');
+    if (sohDateInput && !sohDateInput.value) sohDateInput.value = isoDay(new Date());
+
+    const listEl = document.getElementById('sohCheckpointsList');
+    if (listEl) {
+        listEl.innerHTML = (Array.isArray(cfg.sohHistory) ? cfg.sohHistory : []).map((p, idx) => `
+            <span class="badge-source badge-sub" style="display:inline-flex; align-items:center; gap:6px;">
+                📅 ${esc(p.date)} · ${Number(p.km).toLocaleString('ro-RO')} km → <strong>${esc(p.soh)}%</strong>
+                <button type="button" data-del-soh="${idx}" style="border:none; background:transparent; color:inherit; cursor:pointer; font-weight:700;" title="Șterge punct">✕</button>
+            </span>`).join('');
+    }
+}
+
+document.getElementById('saveRemindersBtn')?.addEventListener('click', async () => {
+    cfg.reminders = {
+        itpDate: document.getElementById('remItpDate')?.value || '', rcaDate: document.getElementById('remRcaDate')?.value || '',
+        rovDate: document.getElementById('remRovDate')?.value || '', bat12vDate: document.getElementById('remBat12vDate')?.value || '',
+        serviceDate: document.getElementById('remServiceDate')?.value || '', serviceKm: Number(document.getElementById('remServiceKm')?.value || 0)
+    };
+    try { await configDocRef.set({ reminders: cfg.reminders }, { merge: true }); scheduleRender(); toast('✅ Scadențe salvate în Cloud!'); }
+    catch (err) { toast('❌ Eroare salvare scadențe: ' + err.message); }
+});
+
+document.getElementById('addSohPointBtn')?.addEventListener('click', async () => {
+    const dVal = document.getElementById('sohEntryDate')?.value || isoDay(new Date());
+    const kmVal = Number(document.getElementById('sohEntryKm')?.value || cachedAvgStats.odometer || 0);
+    const sohVal = Number(document.getElementById('sohEntryVal')?.value || 0);
+    if (!(sohVal >= 30 && sohVal <= 100) || !(kmVal > 0)) return toast('❌ Introdu un kilometraj valid și un SOH între 30% și 100%.');
+    cfg.sohHistory = [...(Array.isArray(cfg.sohHistory) ? cfg.sohHistory : []), { date: dVal, km: kmVal, soh: sohVal }].sort((a, b) => (parseDate(a.date) - parseDate(b.date)) || (a.km - b.km));
+    cfg.soh = cfg.sohHistory[cfg.sohHistory.length - 1].soh;
+    syncCfgToInputs();
+    try { await configDocRef.set({ sohHistory: cfg.sohHistory, soh: cfg.soh }, { merge: true }); document.getElementById('sohEntryVal').value = ''; scheduleRender(); toast('✅ Punct SOH salvat și SOH curent actualizat!'); }
+    catch (err) { toast('❌ Eroare salvare SOH: ' + err.message); }
+});
+
+document.getElementById('sohCheckpointsList')?.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-del-soh]');
+    if (!btn) return;
+    cfg.sohHistory = (cfg.sohHistory || []).filter((_, i) => i !== Number(btn.dataset.delSoh));
+    try { await configDocRef.set({ sohHistory: cfg.sohHistory }, { merge: true }); scheduleRender(); toast('🗑 Punct SOH șters.'); }
+    catch (err) { toast('❌ Eroare: ' + err.message); }
+});
+
+function renderTableAndStats() {
+    const tbody = document.getElementById('logsBody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    const renderKwhBadge = (log, isFirst) => {
+        if (isFirst) return '<span style="color:var(--text-muted)" title="Prima înregistrare (referință kilometraj)">Start</span>';
+        if (log.segDist === 0) return '<span style="color:var(--text-muted)" title="Încărcare pe loc (0 km) — costul se agregă la următorul drum">+0 km</span>';
+        if (log.segKwhPer100 === null || Number.isNaN(Number(log.segKwhPer100))) return '<span style="color:var(--text-muted)" title="SoC start >= SoC anterior">—</span>';
+        const v = Number(log.segKwhPer100), cls = v < 15 ? 'kwh-good' : v < 17 ? 'kwh-mid' : 'kwh-bad';
+        return `<span class="kwh-badge ${cls}">${v.toFixed(2)}</span>`;
+    };
+
+    const selMonth = filterMonthSelect ? filterMonthSelect.value : 'all', selSource = filterSourceSelect ? filterSourceSelect.value : 'all';
+    const filtered = processedLogs.filter(log => {
+        const d = parseDate(log.date), mKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        return (selMonth === 'all' || mKey === selMonth) && (selSource === 'all' || log.chargeType === selSource);
+    });
+
+    let sumKwh = 0, sumCost = 0;
+    filtered.forEach(log => {
+        sumKwh += Number(log.kwh) || 0; sumCost += Number(log.computedCost) || 0;
+        const isFirst = processedLogs[0]?.id === log.id, row = document.createElement('tr'), d = parseDate(log.date);
+        const dateStr = d.toLocaleDateString('ro-RO') + ' ' + d.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' });
+
+        let batInfoHtml = '';
+        if (log.kwhEstimated === true && log.kwhStoredSoc !== null) batInfoHtml = `<span style="font-size:11px; color:var(--accent)" title="Calculat automat pe stația de acasă">(⚡auto · ${log.kwhStoredSoc.toFixed(1)} bat)</span>`;
+        else if (log.realLossPct !== null && log.kwhStoredSoc !== null) batInfoHtml = `<span style="font-size:11px; color:var(--text-muted)" title="Măsurat pe stație: -${log.realLossPct.toFixed(1)}% pierderi">(${log.kwhStoredSoc.toFixed(1)} bat · -${log.realLossPct.toFixed(0)}%)</span>`;
+        else {
+            const lossFallback = log.chargeType === 'home' ? (cfg.pierderiAcasa || 15) : (cfg.pierderi || 10);
+            batInfoHtml = `<span style="font-size:11px; color:var(--text-muted)">(${(Number(log.kwh) * (1 - lossFallback / 100)).toFixed(1)} est)</span>`;
+        }
+
+        let badgeHtml = '<span class="badge-source badge-home">🏡 Acasă</span>';
+        const netSuffix = log.stationNetwork ? ` · <small>${esc(log.stationNetwork)}</small>` : '';
+        if (log.chargeType === 'external') badgeHtml = `<span class="badge-source badge-external">⚡ Extern${netSuffix}</span>`;
+        if (log.chargeType === 'subscription') badgeHtml = `<span class="badge-source badge-sub">📜 Abonament${netSuffix}</span>`;
+        if (log.planGap) badgeHtml += ' <span class="badge-source badge-warn">⚠ în afara planului</span>';
+
+        let costCellHtml = `<strong>${log.computedCost.toFixed(2)} RON</strong>`;
+        if (log.chargeType === 'subscription' && Math.abs(log.amortizedCost - log.computedCost) > 0.5) {
+            costCellHtml += `<div style="font-size:11px; color:var(--text-muted)">(~${log.amortizedCost.toFixed(2)} amort.)</div>`;
+        }
+
+        row.innerHTML = `
+            <td>${dateStr}</td>
+            <td>${Number(log.km).toLocaleString('ro-RO')}</td>
+            <td>${esc(log.batteryStart)}% → ${esc(log.batteryEnd)}%</td>
+            <td><strong>${Number(log.kwh).toFixed(2)}</strong> ${batInfoHtml}</td>
+            <td>${badgeHtml}</td>
+            <td><span style="font-size:12px;">🌡️ ${log.temp !== undefined && log.temp !== null ? `${esc(log.temp)}°C` : '—'} | 🛣️ ${esc(log.driveType || 'Mixt')} | ❄️ ${esc(log.climate || 'Oprit')}</span></td>
+            <td>${costCellHtml}</td>
+            <td>${renderKwhBadge(log, isFirst)}</td>
+            <td style="white-space:nowrap;">
+                <button type="button" class="btn-edit" data-id="${esc(log.id)}">✏️ Edit</button>
+                <button type="button" class="btn-delete" data-id="${esc(log.id)}">Șterge</button>
+            </td>`;
+        tbody.prepend(row);
+    });
+
+    const totalsEl = document.getElementById('filteredTotals');
+    if (totalsEl) totalsEl.innerHTML = `Total filtrat (${filtered.length} ședințe): <span style="color:var(--accent)">${sumKwh.toFixed(2)} kWh</span> | <span style="color:var(--purple)">${sumCost.toFixed(2)} RON</span>`;
+}
+
+function renderMonthlyAggregates() {
+    const tbody = document.getElementById('monthlySummaryBody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    const monthlyMap = {};
+    processedLogs.forEach(log => {
+        const d = parseDate(log.date), monthKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        if (!monthlyMap[monthKey]) monthlyMap[monthKey] = { monthKey, dateObj: new Date(d.getFullYear(), d.getMonth(), 1), kwhHome: 0, kwhExternal: 0, kwhSubscription: 0, kwhTotal: 0, costTotal: 0, segmentKwhBat: 0, segmentKm: 0, socKm: 0 };
+        const m = monthlyMap[monthKey], plug = Number(log.kwh) || 0;
+        m.kwhTotal += plug; m.costTotal += log.computedCost;
+        if (log.chargeType === 'home') m.kwhHome += plug; else if (log.chargeType === 'external') m.kwhExternal += plug; else m.kwhSubscription += plug;
+        if (log.segDist && log.segDist > 0) {
+            m.segmentKm += log.segDist;
+            if (log.segKwhBat !== null) { m.segmentKwhBat += log.segKwhBat; m.socKm += log.segDist; }
+        }
+    });
+    cachedMonthsSorted = Object.values(monthlyMap).sort((a, b) => b.dateObj - a.dateObj);
+    cachedMonthsSorted.forEach(m => {
+        const row = document.createElement('tr'), monthName = m.dateObj.toLocaleDateString('ro-RO', { month: 'long', year: 'numeric' });
+        const avgKwh100 = m.socKm > 0 ? ((m.segmentKwhBat / m.socKm) * 100).toFixed(2) : '—';
+        const avgRon100 = m.segmentKm > 0 ? ((m.costTotal / m.segmentKm) * 100).toFixed(2) : '—';
+        row.innerHTML = `
+            <td><strong>${monthName.charAt(0).toUpperCase() + monthName.slice(1)}</strong></td>
+            <td>${m.segmentKm > 0 ? m.segmentKm.toLocaleString('ro-RO') + ' km' : '—'}</td>
+            <td>${m.kwhTotal.toFixed(1)} kWh</td>
+            <td><strong>${m.costTotal.toFixed(2)} RON</strong></td>
+            <td>${avgKwh100 !== '—' ? avgKwh100 + ' kWh/100km' : '—'}</td>
+            <td>${avgRon100 !== '—' ? avgRon100 + ' RON/100km' : '—'}</td>
+            <td><span class="badge-source badge-home">${m.kwhTotal > 0 ? ((m.kwhHome / m.kwhTotal) * 100).toFixed(1) : '0.0'}% acasă</span></td>`;
+        tbody.appendChild(row);
+    });
+}
+
+function getChartTheme() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    return { gridColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)', labelColor: isDark ? '#94a3b8' : '#64748b' };
+}
+
+function renderMonthlyBarChart(monthsArray = []) {
+    const canvas = document.getElementById('monthlyBarChart');
+    if (!canvas) return;
+    if (monthlyChartInstance) monthlyChartInstance.destroy();
+    if (!monthsArray.length) return;
+    const reversed = [...monthsArray].reverse(), { gridColor, labelColor } = getChartTheme();
+    monthlyChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: reversed.map(m => m.dateObj.toLocaleDateString('ro-RO', { month: 'short', year: '2-digit' })),
+            datasets: [
+                { label: 'kWh Acasă', data: reversed.map(m => +m.kwhHome.toFixed(1)), backgroundColor: '#00b894', borderRadius: 4, order: 2 },
+                { label: 'kWh Extern', data: reversed.map(m => +m.kwhExternal.toFixed(1)), backgroundColor: '#805ad5', borderRadius: 4, order: 2 },
+                { label: 'kWh Abonament', data: reversed.map(m => +m.kwhSubscription.toFixed(1)), backgroundColor: '#3182ce', borderRadius: 4, order: 2 },
+                { label: 'Cost Total (RON)', data: reversed.map(m => +m.costTotal.toFixed(2)), type: 'line', borderColor: '#dd6b20', backgroundColor: '#dd6b20', borderWidth: 2.5, pointRadius: 4, tension: 0.25, yAxisID: 'y1', order: 1 }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: labelColor, font: { family: 'Inter', size: 12 } } } },
+            scales: {
+                x: { ticks: { color: labelColor }, grid: { color: gridColor } },
+                y: { title: { display: true, text: 'kWh', color: labelColor }, ticks: { color: labelColor }, grid: { color: gridColor } },
+                y1: { position: 'right', title: { display: true, text: 'RON', color: labelColor }, ticks: { color: labelColor }, grid: { drawOnChartArea: false } }
+            }
+        }
+    });
+}
+
+function renderChart(labels, data) {
+    const canvas = document.getElementById('consumptionChart');
+    if (!canvas) return;
+    if (chartInstance) chartInstance.destroy();
+    if (!labels || !labels.length) return;
+    const { gridColor, labelColor } = getChartTheme();
+    const meta = {
+        kwh: { label: 'kWh / 100 km (Baterie)', color: '#00b894', bg: 'rgba(0,184,148,0.09)' },
+        ron_amort: { label: 'RON / 100 km (Abonament Amortizat)', color: '#805ad5', bg: 'rgba(128,90,213,0.09)' },
+        ron_raw: { label: 'RON / 100 km (Brut pe sesiune)', color: '#dd6b20', bg: 'rgba(221,107,32,0.09)' }
+    }[activeChartMetric] || { label: 'kWh / 100 km', color: '#00b894', bg: 'rgba(0,184,148,0.09)' };
+
+    chartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: { labels, datasets: [{ label: meta.label, data, borderColor: meta.color, backgroundColor: meta.bg, borderWidth: 2, pointRadius: 3.5, pointBackgroundColor: meta.color, spanGaps: true, fill: true, tension: 0.32 }] },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: labelColor, font: { family: 'Inter', size: 12 } } } },
+            scales: {
+                x: { ticks: { color: labelColor, maxRotation: 30 }, grid: { color: gridColor } },
+                y: { beginAtZero: false, title: { display: true, text: meta.label, color: labelColor }, ticks: { color: labelColor }, grid: { color: gridColor } }
+            }
+        }
+    });
+}
+
+function renderTempBucketChart(buckets = []) {
+    const canvas = document.getElementById('tempBucketChart');
+    if (!canvas) return;
+    if (tempBucketChartInstance) tempBucketChartInstance.destroy();
+    if (!buckets.some(b => b.km > 0)) return;
+    const { gridColor, labelColor } = getChartTheme();
+    tempBucketChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: buckets.map(b => b.label),
+            datasets: [{ label: 'Consum mediu (kWh/100km)', data: buckets.map(b => b.km > 0 ? +((b.kwh / b.km) * 100).toFixed(2) : 0), backgroundColor: buckets.map(b => b.color), borderRadius: 6 }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { afterLabel: ctx => { const b = buckets[ctx.dataIndex]; return (!b || b.km <= 0) ? 'Fără date' : `Distanță: ${b.km.toFixed(0)} km · Autonomie 100%: ~${((getCurrentCapUtil() / ((b.kwh / b.km) * 100)) * 100).toFixed(0)} km`; } } }
+            },
+            scales: {
+                x: { ticks: { color: labelColor }, grid: { color: gridColor } },
+                y: { beginAtZero: true, title: { display: true, text: 'kWh / 100 km', color: labelColor }, ticks: { color: labelColor }, grid: { color: gridColor } }
+            }
+        }
+    });
+}
+
+function renderSohHistoryChart() {
+    const canvas = document.getElementById('sohHistoryChart');
+    if (!canvas) return;
+    if (sohChartInstance) sohChartInstance.destroy();
+    const points = [];
+    (cfg.sohHistory || []).forEach(p => { if (p.soh && p.km) points.push({ date: p.date, km: +p.km, soh: +p.soh }); });
+    let lastLoggedSoh = null;
+    processedLogs.forEach(l => { if (l.soh && +l.soh !== lastLoggedSoh) { points.push({ date: isoDay(l.date), km: +l.km, soh: +l.soh }); lastLoggedSoh = +l.soh; } });
+    if (!points.length && cachedAvgStats.odometer > 0) points.push({ date: isoDay(new Date()), km: cachedAvgStats.odometer, soh: +cfg.soh || 85 });
+    points.sort((a, b) => a.km - b.km);
+    if (!points.length) return;
+    const { gridColor, labelColor } = getChartTheme();
+    sohChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: points.map(p => `${p.km.toLocaleString('ro-RO')} km (${p.date})`),
+            datasets: [{ label: 'SOH Baterie (%)', data: points.map(p => p.soh), borderColor: '#00b894', backgroundColor: 'rgba(0,184,148,0.12)', borderWidth: 2.5, pointRadius: 5, pointBackgroundColor: '#00b894', fill: true, tension: 0.25 }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: labelColor } } },
+            scales: {
+                x: { ticks: { color: labelColor }, grid: { color: gridColor } },
+                y: { suggestedMin: Math.max(60, Math.min(...points.map(p => p.soh)) - 5), suggestedMax: 100, title: { display: true, text: 'SOH (%)', color: labelColor }, ticks: { color: labelColor }, grid: { color: gridColor } }
+            }
+        }
+    });
+}
+
+document.getElementById('exportCsvBtn')?.addEventListener('click', function() {
+    const selMonth = filterMonthSelect ? filterMonthSelect.value : 'all', selSource = filterSourceSelect ? filterSourceSelect.value : 'all';
+    const filtered = processedLogs.filter(log => {
+        const d = parseDate(log.date), mKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        return (selMonth === 'all' || mKey === selMonth) && (selSource === 'all' || log.chargeType === selSource);
+    });
+    if (!filtered.length) return toast('Nu există date de exportat pentru filtrarea curentă.');
+    let csv = '\uFEFFData,Km,Baterie Start (%),Baterie Final (%),kWh Priză,Mod kWh,kWh în Baterie,Pierderi Măsurate (%),SOH Activ (%),Sursă,Rețea Stație,Temp (°C),Traseu,Climatizare,Cost Facturat (RON),Cost Amortizat (RON),Consum Segment (kWh/100km)\n';
+    filtered.forEach(log => {
+        const typeLabel = { home: 'Acasă', external: 'Extern', subscription: 'Abonament' }[log.chargeType] || 'Extern';
+        const q = v => { let t = String(v ?? '').replace(/"/g, '""'); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t}"`; };
+        csv += [q(log.date), q(log.km), q(log.batteryStart), q(log.batteryEnd), q(Number(log.kwh).toFixed(2)), q(log.kwhEstimated ? 'Auto 3.7kW' : 'Contorizat/Manual'), q(log.kwhStoredSoc !== null ? log.kwhStoredSoc.toFixed(2) : ''), q(log.realLossPct !== null ? log.realLossPct.toFixed(1) : ''), q(log.soh ?? cfg.soh), q(typeLabel), q(log.stationNetwork || (log.chargeType === 'home' ? 'Acasă' : '')), q(log.temp), q(log.driveType), q(log.climate), q(log.computedCost.toFixed(2)), q(log.amortizedCost.toFixed(2)), q(log.segKwhPer100 !== null ? log.segKwhPer100.toFixed(2) : '')].join(',') + '\n';
+    });
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: `jurnal_zoe_${selMonth}_${new Date().toISOString().slice(0,10)}.csv` });
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    toast('⬇ CSV descărcat!');
+});
+
+document.getElementById('exportJsonBtn')?.addEventListener('click', () => {
+    const cleanLogs = visibleLogs(currentLogs).map(({ id, date, km, batteryStart, batteryEnd, kwh, kwhEstimated, soh, capNominal, stationNetwork, temp, driveType, climate, isSubscription, chargeType, unitPrice, manualCost }) => ({ id, date, km, batteryStart, batteryEnd, kwh, kwhEstimated, soh, capNominal, stationNetwork, temp, driveType, climate, isSubscription, chargeType, unitPrice, manualCost }));
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ app: 'Jurnal Zoe Pro', version: '7.0', exportedAt: new Date().toISOString(), cfg, logs: cleanLogs }, null, 2)], { type: 'application/json' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: `backup_zoe_pro_v7_${new Date().toISOString().slice(0,10)}.json` });
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    toast('⬇ Backup JSON v7.0 descărcat!');
+});
+
+const importJsonInput = document.getElementById('importJsonInput');
+document.getElementById('importJsonBtn')?.addEventListener('click', () => importJsonInput?.click());
+importJsonInput?.addEventListener('change', async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = '';
+    try {
+        const data = JSON.parse(await file.text());
+        if (!data || (!data.cfg && !Array.isArray(data.logs))) return toast('❌ Fișier JSON invalid.');
+        if (!confirm(`Restaurezi setările și ${Array.isArray(data.logs) ? data.logs.length : 0} înregistrări în Cloud Firestore?`)) return;
+        if (data.cfg && typeof data.cfg === 'object') await configDocRef.set(data.cfg, { merge: true });
+        if (Array.isArray(data.logs)) {
+            for (let i = 0; i < data.logs.length; i += 400) {
+                const batch = db.batch();
+                data.logs.slice(i, i + 400).forEach(item => {
+                    const { id, ...fields } = item;
+                    batch.set(id ? collectionRef.doc(String(id)) : collectionRef.doc(), fields, { merge: true });
+                });
+                await batch.commit();
+            }
+        }
+        toast('✅ Backup JSON restaurat cu succes!');
+    } catch (err) { toast('❌ Eroare la restaurare JSON: ' + err.message, null, 5500); }
+});
+
+document.getElementById('exportPdfBtn')?.addEventListener('click', () => window.print());
+function setDefaultDate() { const dateEl = document.getElementById('date'); if (dateEl) dateEl.value = toLocalInputValue(new Date()); }
+setDefaultDate();
+syncAutoKwhUI(false);
+updatePlannerUI();
+</script>
+</body>
+</html>
